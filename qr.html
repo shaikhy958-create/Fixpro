@@ -13,16 +13,18 @@
 
   <div class="max-w-md w-full space-y-4">
     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-      <h1 class="text-base font-extrabold text-slate-900">FixPro QR Poster</h1>
+      <h1 class="text-base font-extrabold text-slate-900">FixPro New QR Poster</h1>
       <input id="phone-inp" type="tel" placeholder="Apna Helpline Number likhein (Optional)" oninput="drawPoster()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600">
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="downloadPoster()" class="bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Download Poster (PNG)</button>
+        <button onclick="downloadPoster()" class="bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Download Poster</button>
         <button onclick="downloadPlainQR()" class="bg-blue-600 text-white text-xs font-bold py-3 rounded-xl">Download Only QR</button>
       </div>
+      <p class="text-[11px] text-slate-500 text-center">Button se save na ho toh niche Poster par 2 sec dabaye rakh kar Download karein.</p>
     </div>
 
     <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-      <canvas id="poster" width="800" height="1060" class="w-full rounded-xl"></canvas>
+      <canvas id="poster" width="800" height="1080" class="hidden"></canvas>
+      <img id="poster-preview" class="w-full rounded-xl" alt="FixPro QR Poster" />
     </div>
   </div>
 
@@ -30,6 +32,8 @@
 
   <script>
     const APP_URL = "https://shaikhy958-create.github.io/Fixpro/";
+    const logoImg = new Image();
+    let logoLoaded = false;
 
     new QRCode(document.getElementById("qr-hidden"), {
       text: APP_URL,
@@ -39,6 +43,9 @@
       colorLight: "#FFFFFF",
       correctLevel: QRCode.CorrectLevel.H
     });
+
+    logoImg.onload = () => { logoLoaded = true; drawPoster(); };
+    logoImg.src = "./icon-512.png?v=" + Date.now();
 
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -50,6 +57,14 @@
       ctx.closePath();
     }
 
+    function drawRoundedImg(ctx, img, x, y, w, h, r) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.clip();
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+    }
+
     function drawPoster() {
       const canvas = document.getElementById("poster");
       const ctx = canvas.getContext("2d");
@@ -58,44 +73,65 @@
 
       // Background
       ctx.fillStyle = "#F8FAFC";
-      ctx.fillRect(0, 0, 800, 1060);
+      ctx.fillRect(0, 0, 800, 1080);
 
-      // Top Dark Header
+      // Top Navy Header
       ctx.fillStyle = "#0F172A";
-      ctx.fillRect(0, 0, 800, 210);
+      ctx.fillRect(0, 0, 800, 220);
+
+      if (logoLoaded) {
+        ctx.fillStyle = "#FFFFFF";
+        roundRect(ctx, 56, 48, 124, 124, 26);
+        ctx.fill();
+        drawRoundedImg(ctx, logoImg, 60, 52, 116, 116, 22);
+      }
+
+      ctx.textAlign = logoLoaded ? "left" : "center";
+      const tx = logoLoaded ? 206 : 400;
 
       ctx.fillStyle = "#38BDF8";
-      ctx.font = "bold 24px 'Plus Jakarta Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("DOORSTEP APPLIANCE REPAIR", 400, 68);
+      ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("DOORSTEP APPLIANCE REPAIR", tx, 78);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "800 64px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("FixPro", 400, 138);
+      ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("FixPro", tx, 138);
 
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Fast • Verified Technicians • 30-Day Warranty", 400, 180);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "500 20px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Fast • Verified Technicians • 30-Day Warranty", tx, 176);
 
       // White QR Card
       ctx.fillStyle = "#FFFFFF";
-      roundRect(ctx, 130, 245, 540, 480, 32);
+      roundRect(ctx, 130, 255, 540, 485, 32);
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#E2E8F0";
       ctx.stroke();
 
       // Draw QR
-      ctx.drawImage(qrCanvas, 210, 280, 380, 380);
+      ctx.drawImage(qrCanvas, 210, 290, 380, 380);
 
+      // Center Logo inside QR (Paytm/PhonePe style)
+      if (logoLoaded) {
+        ctx.fillStyle = "#FFFFFF";
+        roundRect(ctx, 354, 434, 92, 92, 18);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.stroke();
+        drawRoundedImg(ctx, logoImg, 362, 442, 76, 76, 14);
+      }
+
+      ctx.textAlign = "center";
       ctx.fillStyle = "#2563EB";
-      ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("SCAN TO BOOK & TRACK LIVE", 400, 700);
+      ctx.font = "800 25px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("SCAN TO BOOK & TRACK LIVE", 400, 712);
 
       // Rate Card Section
       ctx.fillStyle = "#0F172A";
-      ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("TRANSPARENT INSPECTION CHARGES", 400, 775);
+      ctx.font = "800 23px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("TRANSPARENT INSPECTION CHARGES", 400, 788);
 
       const rates = [
         ["Washing Machine", "₹249"],
@@ -110,7 +146,7 @@
         const col = i % 2;
         const row = Math.floor(i / 2);
         const x = 60 + col * 350;
-        const y = 805 + row * 62;
+        const y = 818 + row * 62;
 
         ctx.fillStyle = "#FFFFFF";
         roundRect(ctx, x, y, 330, 50, 14);
@@ -130,30 +166,54 @@
         ctx.fillText(item[1], x + 312, y + 32);
       });
 
-      // Footer Phone
       const phone = document.getElementById("phone-inp").value.trim();
       ctx.textAlign = "center";
       ctx.fillStyle = "#475569";
       ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(phone ? `Helpline: ${phone}  •  Install App From Website` : "Scan with Phone Camera or Google Lens", 400, 1025);
+      ctx.fillText(phone ? `Helpline: ${phone}  •  Install App From Website` : "Scan with Phone Camera or Google Lens", 400, 1045);
+
+      document.getElementById("poster-preview").src = canvas.toDataURL("image/png");
     }
 
-    window.downloadPoster = () => {
-      const a = document.createElement("a");
-      a.download = "FixPro-QR-Poster.png";
-      a.href = document.getElementById("poster").toDataURL("image/png");
-      a.click();
-    };
+    function saveCanvas(canvas, filename) {
+      canvas.toBlob(async (blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        try {
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+          }
+        } catch (e) {}
+      }, "image/png");
+    }
 
-    window.downloadPlainQR = () => {
+    function downloadPoster() {
+      saveCanvas(document.getElementById("poster"), "FixPro-QR-Poster.png");
+    }
+
+    function downloadPlainQR() {
       const qrCanvas = document.querySelector("#qr-hidden canvas");
-      const a = document.createElement("a");
-      a.download = "FixPro-QR-Only.png";
-      a.href = qrCanvas.toDataURL("image/png");
-      a.click();
-    };
+      const out = document.createElement("canvas");
+      out.width = 440; out.height = 440;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, 440, 440);
+      ctx.drawImage(qrCanvas, 30, 30, 380, 380);
+      if (logoLoaded) {
+        ctx.fillStyle = "#FFFFFF";
+        roundRect(ctx, 174, 174, 92, 92, 18);
+        ctx.fill();
+        drawRoundedImg(ctx, logoImg, 182, 182, 76, 76, 14);
+      }
+      saveCanvas(out, "FixPro-QR-Only.png");
+    }
 
-    setTimeout(drawPoster, 250);
+    setTimeout(drawPoster, 350);
   </script>
 </body>
 </html>
