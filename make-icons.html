@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif; text-align:center; padding:40px;">
+  <h2>FixPro App Icon Generator</h2>
+  <button onclick="downloadAll()" style="padding:16px 24px; font-size:16px; background:#0F172A; color:white; border:none; border-radius:10px;">
+    Download 2 App Icons
+  </button>
+  <script>
+    const svgCode = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="#0F172A"/>
+      <circle cx="256" cy="256" r="170" fill="#1E293B"/>
+      <path d="M337.6 174.4a64 64 0 0 0-83.4-6.8l38.5 38.5-26.2 26.2-38.5-38.5a64 64 0 0 0 6.8 83.4 64 64 0 0 0 76.2 10.6l67.4 67.4a22 22 0 0 0 31.1-31.1l-67.4-67.4a64 64 0 0 0-4.5-82.3zM176 312l-54 54a22 22 0 1 0 31.1 31.1l54-54L176 312z" fill="#38BDF8"/>
+      <circle cx="368" cy="144" r="18" fill="#10B981"/>
+    </svg>`;
+    function makePng(size, filename) {
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgCode], { type: "image/svg+xml" }));
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        c.getContext("2d").drawImage(img, 0, 0, size, size);
+        const a = document.createElement("a");
+        a.download = filename; a.href = c.toDataURL("image/png"); a.click();
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+    function downloadAll() {
+      makePng(192, "icon-192.png");
+      setTimeout(() => makePng(512, "icon-512.png"), 600);
+    }
+  </script>
+</body>
+</html>
