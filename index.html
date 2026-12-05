@@ -420,4 +420,151 @@
     const phone = document.getElementById("inp-phone").value.trim();
     const notes = document.getElementById("issue-notes").value.trim();
 
-    if (
+    if (!area || !address || !name || phone.length < 10) {
+      return alert("Please fill in your Area, Full Address, Name, and 10-digit Mobile Number.");
+    }
+
+    const btn = document.getElementById("confirm-btn");
+    btn.disabled = true;
+    btn.innerText = "Booking...";
+
+    try {
+      const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
+      await addDoc(collection(db, "bookings"), {
+        bookingCode,
+        appliance: activeAppliance.name,
+        charge: activeAppliance.price,
+        issues: selectedIssues,
+        notes,
+        area,
+        address,
+        name,
+        phone,
+        slot: `${selectedDate}, ${selectedSlot}`,
+        statusIndex: 0,
+        techName: "",
+        techPhone: "",
+        createdAt: Date.now()
+      });
+
+      myCodes = [bookingCode, ...myCodes.filter(c => c !== bookingCode)].slice(0, 10);
+      localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
+      subscribeMyBookings();
+
+      document.getElementById("header-location").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${area}`;
+      document.getElementById("inp-address").value = "";
+      switchNav("track");
+    } catch (err) {
+      alert("Booking failed: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Confirm Booking";
+    }
+  };
+
+  window.lookupBooking = async () => {
+    const code = document.getElementById("lookup-id").value.trim().toUpperCase();
+    if (!code) return;
+    const snap = await getDocs(query(collection(db, "bookings"), where("bookingCode", "==", code)));
+    if (snap.empty) return alert("No booking found with ID: " + code);
+    myCodes = [code, ...myCodes.filter(c => c !== code)].slice(0, 10);
+    localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
+    subscribeMyBookings();
+    document.getElementById("lookup-id").value = "";
+  };
+
+  function renderTrack() {
+    const list = document.getElementById("track-list");
+    if (liveBookings.length === 0) {
+      list.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+          <div class="text-sm font-bold text-slate-800">No bookings found</div>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Book a technician visit or search your Booking ID above.</p>
+          <button onclick="switchNav('home')" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Book Service</button>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = liveBookings.map(b => `
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${b.bookingCode}</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.appliance}</h3>
+            <p class="text-xs text-slate-500">${b.slot} • ${b.area}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-slate-900">₹${b.charge}</div>
+            <div class="text-[10px] text-slate-400">Visit Fee</div>
+          </div>
+        </div>
+
+        ${b.techName ? `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${b.techName.charAt(0).toUpperCase()}</div>
+              <div>
+                <div class="text-xs font-bold text-slate-900">${b.techName}</div>
+                <div class="text-[11px] text-slate-500">Verified Technician • 4.9★</div>
+              </div>
+            </div>
+            ${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Call</a>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="space-y-3 pl-2">
+          ${statusSteps.map((st, idx) => {
+            const done = idx < b.statusIndex;
+            const current = idx === b.statusIndex;
+            return `
+              <div class="flex gap-3 items-start">
+                <div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 text-white' : current ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">
+                  ${done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                </div>
+                <div>
+                  <div class="text-xs font-bold ${current ? 'text-blue-600' : done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>
+                  ${current ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function showOnlyScreen(screenId, showBars = true) {
+    ["screen-home", "screen-issues", "screen-address", "screen-track"].forEach(id => {
+      const el = document.getElementById(id);
+      if (id === screenId) {
+        el.classList.remove("hidden");
+        if (id === "screen-issues" || id === "screen-address") el.classList.add("flex");
+      } else {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+    });
+    document.getElementById("main-header").style.display = showBars ? "flex" : "none";
+    document.getElementById("bottom-nav").style.display = showBars ? "flex" : "none";
+    window.scrollTo(0, 0);
+  }
+
+  window.switchNav = (tab) => {
+    ["home", "track"].forEach(t => {
+      const btn = document.getElementById(`nav-${t}`);
+      btn.classList.toggle("text-slate-900", t === tab);
+      btn.classList.toggle("text-slate-400", t !== tab);
+    });
+    if (tab === "home") { renderHome(); showOnlyScreen("screen-home", true); }
+    if (tab === "track") { renderTrack(); showOnlyScreen("screen-track", true); }
+  };
+
+  window.backToHome = () => switchNav("home");
+  window.backToStep1 = () => showOnlyScreen("screen-issues", false);
+
+  renderHome();
+  subscribeMyBookings();
+</script>
+</body>
+</html>
