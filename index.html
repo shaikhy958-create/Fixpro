@@ -5,18 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FixPro" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>FixPro — Home Appliance Care</title>
+  <title>FixPro — Appliance Repair (Vasai-Virar & Mumbai)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #E2E8F0; -webkit-tap-highlight-color: transparent; }
-    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background-color: #F8FAFC; position: relative; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15); padding-bottom: 84px; }
-    .fade-in { animation: fadeIn 0.22s ease-out; }
+    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background-color: #F8FAFC; position: relative; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15); padding-bottom: 88px; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
@@ -24,20 +23,20 @@
 
 <div class="app-shell flex flex-col">
 
-  <!-- TOP HEADER WITH NEW LOGO -->
+  <!-- TOP HEADER -->
   <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <img src="./icon-192.png" alt="FixPro" class="w-10 h-10 rounded-xl shadow-sm border border-slate-200 object-cover" />
-      <div>
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img src="./icon-192.png" alt="FixPro" class="w-10 h-10 rounded-xl shadow-sm border border-slate-200 object-cover shrink-0" />
+      <div class="min-w-0">
         <div class="font-extrabold text-base tracking-tight leading-none text-slate-900">FixPro</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1" id="header-location">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Doorstep Repair Service
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5 truncate" id="header-location">
+          Vasai-Virar • Mira-Bhayandar • Borivali
         </div>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="header-install-btn" onclick="triggerInstall()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1">
-        Install
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="shareApp()" title="Share App" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
       </button>
       <div class="flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-full text-xs font-semibold text-slate-700">
         <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
@@ -47,33 +46,19 @@
   </header>
 
   <!-- SCREEN 1: HOME -->
-  <main id="screen-home" class="p-4 space-y-5 fade-in">
-    <div id="install-banner" class="hidden bg-white border-2 border-blue-600/20 rounded-2xl p-3.5 flex items-center justify-between shadow-sm">
-      <div class="flex items-center gap-3">
-        <img src="./icon-192.png" alt="FixPro" class="w-10 h-10 rounded-xl shrink-0" />
-        <div>
-          <div class="text-xs font-extrabold text-slate-900">Install FixPro App</div>
-          <div class="text-[11px] text-slate-500">1-tap booking right from your home screen</div>
-        </div>
-      </div>
-      <button onclick="triggerInstall()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 shadow-sm">Install</button>
-    </div>
-
-    <div id="ios-install-hint" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 text-xs flex items-center justify-between">
-      <div>
-        <div class="font-bold">Install FixPro on iPhone</div>
-        <div class="text-[11px] text-slate-300 mt-0.5">Tap <b>Share</b> button, then tap <b>"Add to Home Screen"</b></div>
-      </div>
-      <button onclick="document.getElementById('ios-install-hint').classList.add('hidden')" class="text-slate-400 text-xs font-bold px-2">✕</button>
-    </div>
-
+  <main id="screen-home" class="p-4 space-y-4 fade-in">
     <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-2xl p-5 text-white relative overflow-hidden shadow-md">
       <div class="relative z-10">
-        <span class="inline-block bg-white/15 backdrop-blur-sm text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide uppercase text-blue-200 mb-2">Same-Day Technician Visit</span>
+        <span class="inline-block bg-white/15 backdrop-blur-sm text-[11px] font-semibold px-2.5 py-1 rounded-full uppercase text-blue-200 mb-2">Same-Day Visit • Vasai-Virar to Mumbai</span>
         <h1 class="text-xl font-bold leading-snug">Home Appliances Repaired Right at Your Doorstep</h1>
         <p class="text-xs text-slate-300 mt-1.5">Verified technicians • Upfront pricing • 30-day warranty</p>
       </div>
       <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-blue-500/20 blur-xl"></div>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 shadow-sm">
+      <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+      <p class="text-[11px] text-slate-600 font-medium truncate">Serving: <b class="text-slate-800">Virar, Nalasopara, Vasai, Naigaon, Bhayandar, Mira Rd, Borivali+</b></p>
     </div>
 
     <div id="active-booking-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer" onclick="switchNav('track')">
@@ -95,32 +80,17 @@
       <div class="grid grid-cols-2 gap-3" id="appliance-grid"></div>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 grid grid-cols-3 gap-2 text-center shadow-sm">
+    <!-- Share App Card -->
+    <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
       <div>
-        <div class="w-8 h-8 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <div class="text-[11px] font-bold text-slate-800">30-Day</div>
-        <div class="text-[10px] text-slate-500">Warranty</div>
+        <div class="text-xs font-extrabold text-slate-900">Share FixPro with Family & Neighbors</div>
+        <div class="text-[11px] text-slate-600 mt-0.5">Help others get trusted doorstep repair</div>
       </div>
-      <div class="border-x border-slate-100">
-        <div class="w-8 h-8 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z"/></svg>
-        </div>
-        <div class="text-[11px] font-bold text-slate-800">Verified</div>
-        <div class="text-[10px] text-slate-500">Technicians</div>
-      </div>
-      <div>
-        <div class="w-8 h-8 mx-auto rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <div class="text-[11px] font-bold text-slate-800">60 Min</div>
-        <div class="text-[10px] text-slate-500">Quick Arrival</div>
-      </div>
+      <button onclick="shareApp()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 shadow-sm">Share App</button>
     </div>
   </main>
 
-  <!-- SCREEN 2: BOOKING STEP 1 -->
+  <!-- SCREEN 2: ISSUES -->
   <section id="screen-issues" class="hidden flex-1 flex-col fade-in">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
       <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
@@ -132,8 +102,7 @@
       </div>
       <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-lg border border-emerald-200" id="step1-price">₹249</span>
     </div>
-
-    <div class="p-4 space-y-5 flex-1">
+    <div class="p-4 space-y-4 flex-1">
       <div>
         <h3 class="text-sm font-bold text-slate-900 mb-1">What issue are you facing?</h3>
         <p class="text-xs text-slate-500 mb-3">Select one or more issues so our technician comes prepared.</p>
@@ -143,92 +112,84 @@
         <label class="block text-sm font-bold text-slate-900 mb-1.5">Additional Details <span class="font-normal text-slate-400">(Optional)</span></label>
         <textarea id="issue-notes" rows="3" placeholder="e.g., Brand name (LG/Samsung), error code, or noise details..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
       </div>
-      <div class="bg-slate-100 rounded-xl p-3.5 text-xs text-slate-600 leading-relaxed">
-        Inspection fee covers technician visit & full diagnosis. Final repair quote will be shared before any work starts.
-      </div>
+      <div class="bg-slate-100 rounded-xl p-3.5 text-xs text-slate-600">Inspection fee covers technician visit & full diagnosis. Final repair quote will be shared before any work starts.</div>
     </div>
-
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
       <div>
         <div class="text-[11px] font-medium text-slate-500">Inspection Charge</div>
         <div class="text-lg font-extrabold text-slate-900" id="footer-price-1">₹249</div>
       </div>
-      <button onclick="goToStep2()" class="bg-slate-900 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm flex items-center gap-2">Continue →</button>
+      <button onclick="goToStep2()" class="bg-slate-900 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm">Continue →</button>
     </div>
   </section>
 
-  <!-- SCREEN 3: BOOKING STEP 2 -->
+  <!-- SCREEN 3: ADDRESS & SLOT -->
   <section id="screen-address" class="hidden flex-1 flex-col fade-in">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
       <button onclick="backToStep1()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
       </button>
       <div class="flex-1">
-        <h2 class="text-base font-bold text-slate-900">Address & Time Slot</h2>
+        <h2 class="text-base font-bold text-slate-900">Area, Address & Slot</h2>
         <p class="text-xs text-slate-500">Step 2 of 2 • Where should we visit?</p>
       </div>
     </div>
-
-    <div class="p-4 space-y-5 flex-1">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Service Location</div>
+    <div class="p-4 space-y-4 flex-1">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Your Area</div>
+        <div class="flex flex-wrap gap-1.5" id="area-chips"></div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Locality *</label>
-          <input id="inp-area" type="text" placeholder="e.g., Sector 18, Indiranagar, Andheri West" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Area / East-West Details *</label>
+          <input id="inp-area" type="text" placeholder="e.g., Vasai West, Mira Road East, Borivali West" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Flat / House No. & Landmark *</label>
-          <input id="inp-address" type="text" placeholder="e.g., Flat 302, Shanti Residency, Near Metro" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Building / Flat No. & Landmark *</label>
+          <input id="inp-address" type="text" placeholder="e.g., Flat 302, Sai Palace, Near Station" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-sm">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Contact Details</div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-          <input id="inp-name" type="text" placeholder="Your name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
-          <div class="flex">
-            <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm font-semibold">+91</span>
-            <input id="inp-phone" type="tel" maxlength="10" placeholder="10-digit mobile number" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
-          </div>
+        <input id="inp-name" type="text" placeholder="Full Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+        <div class="flex">
+          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm font-semibold">+91</span>
+          <input id="inp-phone" type="tel" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Preferred Slot</div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Preferred Time Slot</div>
         <div class="grid grid-cols-2 gap-2.5" id="date-selector"></div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1" id="slot-selector"></div>
+        <div class="grid grid-cols-2 gap-2.5" id="slot-selector"></div>
       </div>
     </div>
-
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
       <div>
         <div class="text-[11px] font-medium text-slate-500">Pay After Visit</div>
         <div class="text-lg font-extrabold text-slate-900" id="footer-price-2">₹249</div>
       </div>
-      <button id="confirm-btn" onclick="confirmBooking()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm transition">
-        Confirm Booking
-      </button>
+      <button id="confirm-btn" onclick="confirmBooking()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm">Confirm Booking</button>
     </div>
   </section>
 
-  <!-- SCREEN 4: TRACK BOOKINGS -->
+  <!-- SCREEN 4: TRACK -->
   <section id="screen-track" class="hidden p-4 space-y-4 fade-in">
     <div>
       <h2 class="text-lg font-extrabold text-slate-900">Track Bookings</h2>
-      <p class="text-xs text-slate-500">Live updates from your assigned technician</p>
+      <p class="text-xs text-slate-500">Live updates & direct WhatsApp support</p>
     </div>
-
     <div class="bg-white border border-slate-200 rounded-2xl p-2.5 flex gap-2 shadow-sm">
       <input id="lookup-id" type="text" placeholder="Enter Booking ID (e.g. FP-4821)" class="flex-1 text-xs px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-200 uppercase focus:outline-none focus:border-blue-600">
       <button onclick="lookupBooking()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">Find</button>
     </div>
-
     <div id="track-list" class="space-y-4"></div>
   </section>
+
+  <!-- FLOATING WHATSAPP CHAT BUTTON -->
+  <a id="wa-float" href="https://wa.me/918081385059?text=Hi%20FixPro%2C%20I%20need%20help%20with%20appliance%20repair." target="_blank" class="fixed bottom-20 right-4 z-30 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 transition active:scale-95">
+    <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.922 1.922 1.219 2.203 1.359.281.141.453.125.625-.078.172-.203.719-.844.906-1.125.188-.281.375-.234.625-.141.25.094 1.609.766 1.891.906.281.141.469.203.531.313.063.109.063.641-.188 1.344z"/></svg>
+    <span class="text-xs font-bold">WhatsApp</span>
+  </a>
 
   <!-- BOTTOM NAVIGATION -->
   <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 px-4 py-2 flex justify-around items-center z-30">
@@ -248,6 +209,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+  const OWNER_WA = "918081385059";
   const firebaseConfig = {
     apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
     authDomain: "fixpro-99cbe.firebaseapp.com",
@@ -257,41 +219,10 @@
     appId: "1:1031988314537:web:7a4e265042b565cf78c4b8"
   };
 
-  const fbApp = initializeApp(firebaseConfig);
-  const db = getFirestore(fbApp);
+  const db = getFirestore(initializeApp(firebaseConfig));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-  }
-
-  let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById("install-banner").classList.remove("hidden");
-    document.getElementById("header-install-btn").classList.remove("hidden");
-  });
-
-  window.triggerInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      document.getElementById("install-banner").classList.add("hidden");
-      document.getElementById("header-install-btn").classList.add("hidden");
-    }
-    deferredPrompt = null;
-  };
-
-  window.addEventListener("appinstalled", () => {
-    document.getElementById("install-banner").classList.add("hidden");
-    document.getElementById("header-install-btn").classList.add("hidden");
-  });
-
-  const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-  const isInStandalone = ("standalone" in window.navigator) && window.navigator.standalone;
-  if (isIos && !isInStandalone) document.getElementById("ios-install-hint").classList.remove("hidden");
-
+  const serviceAreas = ["Vasai", "Virar", "Nalasopara", "Naigaon", "Bhayandar", "Mira Road", "Dahisar", "Borivali", "Kandivali", "Malad", "Other Area"];
   const appliances = [
     { id: "washing", name: "Washing Machine", sub: "Front & Top Load", price: 249, bg: "bg-blue-50 text-blue-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="8" cy="4.5" r=".7" fill="currentColor"/><circle cx="11" cy="4.5" r=".7" fill="currentColor"/><circle cx="12" cy="14" r="4"/><path d="M10 14a2 2 0 004 0"/></svg>`, problems: ["Not draining water", "Drum not spinning", "Excessive vibration or noise", "Power / Display not turning on", "Water leakage from bottom"] },
     { id: "ac", name: "Air Conditioner", sub: "Split & Window AC", price: 299, bg: "bg-cyan-50 text-cyan-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="8" rx="2"/><path d="M6 13v-2h12v2"/><path d="M7 17c0 1.5-1.5 2-1.5 3.5M12 17c0 1.5-1.5 2-1.5 3.5M17 17c0 1.5-1.5 2-1.5 3.5"/></svg>`, problems: ["Low or no cooling", "Water dripping indoors", "Gas refill / Leakage check", "Deep jet cleaning service", "Not turning on / Error code"] },
@@ -300,7 +231,6 @@
     { id: "microwave", name: "Microwave", sub: "Solo, Grill & Convection", price: 199, bg: "bg-amber-50 text-amber-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><circle cx="18.5" cy="9.5" r="1" fill="currentColor"/><path d="M18.5 13v2.5"/></svg>`, problems: ["Food not heating", "Turntable plate not rotating", "Sparking or burning smell", "Touchpad / Buttons not working", "Power supply issue"] },
     { id: "dryer", name: "Clothes Dryer", sub: "Vented & Condenser", price: 249, bg: "bg-rose-50 text-rose-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4"/><path d="M12 12c1 1 1 3 0 4"/></svg>`, problems: ["Clothes not drying completely", "No hot air blowing", "Drum not rotating", "Overheating or auto-cutoff", "Machine not starting"] }
   ];
-
   const statusSteps = [
     { label: "Booking Confirmed", desc: "Request received & verified" },
     { label: "Technician Assigned", desc: "Expert assigned to your area" },
@@ -309,27 +239,29 @@
     { label: "Completed", desc: "Service finished with 30-day warranty" }
   ];
 
-  let activeAppliance = null;
-  let selectedIssues = [];
-  let selectedDate = "Today";
-  let selectedSlot = "12 PM - 3 PM";
+  let activeAppliance = null, selectedIssues = [], selectedAreaChip = "", selectedDate = "Today", selectedSlot = "12 PM - 3 PM";
   let myCodes = JSON.parse(localStorage.getItem("fixpro_my_codes") || "[]");
-  let liveBookings = [];
-  let unsubTrack = null;
+  let liveBookings = [], unsubTrack = null;
+
+  window.shareApp = async () => {
+    const shareData = { title: "FixPro Appliance Repair", text: "Need Washing Machine, AC, Fridge or Microwave repair? Book trusted doorstep service on FixPro:", url: window.location.origin + window.location.pathname };
+    if (navigator.share) {
+      try { await navigator.share(shareData); return; } catch (e) {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("App link copied! Share it on WhatsApp.");
+    } catch (e) {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareData.text + " " + shareData.url)}`, "_blank");
+    }
+  };
 
   function subscribeMyBookings() {
     if (unsubTrack) unsubTrack();
-    if (myCodes.length === 0) {
-      liveBookings = [];
-      updateBanner();
-      renderTrack();
-      return;
-    }
-    const q = query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10)));
-    unsubTrack = onSnapshot(q, (snap) => {
+    if (myCodes.length === 0) { liveBookings = []; updateBanner(); renderTrack(); return; }
+    unsubTrack = onSnapshot(query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10))), (snap) => {
       liveBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
-      updateBanner();
-      renderTrack();
+      updateBanner(); renderTrack();
     });
   }
 
@@ -340,9 +272,7 @@
       banner.classList.remove("hidden");
       document.getElementById("banner-title").innerText = `${activeB.appliance} • ${activeB.bookingCode}`;
       document.getElementById("banner-sub").innerText = `Status: ${statusSteps[activeB.statusIndex].label}`;
-    } else {
-      banner.classList.add("hidden");
-    }
+    } else banner.classList.add("hidden");
   }
 
   function renderHome() {
@@ -375,91 +305,61 @@
 
   function renderIssues() {
     document.getElementById("issues-container").innerHTML = activeAppliance.problems.map(prob => {
-      const isSelected = selectedIssues.includes(prob);
+      const isSel = selectedIssues.includes(prob);
       return `
-        <div onclick="toggleIssue('${prob.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl border ${isSelected ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between cursor-pointer transition">
-          <span class="text-sm font-semibold ${isSelected ? 'text-blue-950' : 'text-slate-700'}">${prob}</span>
-          <div class="w-5 h-5 rounded-full border flex items-center justify-center ${isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}">
-            ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+        <div onclick="toggleIssue('${prob.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl border ${isSel ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between cursor-pointer">
+          <span class="text-sm font-semibold ${isSel ? 'text-blue-950' : 'text-slate-700'}">${prob}</span>
+          <div class="w-5 h-5 rounded-full border flex items-center justify-center ${isSel ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}">
+            ${isSel ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
           </div>
         </div>
       `;
     }).join("");
   }
 
-  window.toggleIssue = (prob) => {
-    selectedIssues = selectedIssues.includes(prob) ? selectedIssues.filter(i => i !== prob) : [...selectedIssues, prob];
-    renderIssues();
+  window.toggleIssue = (p) => { selectedIssues = selectedIssues.includes(p) ? selectedIssues.filter(i => i !== p) : [...selectedIssues, p]; renderIssues(); };
+  window.goToStep2 = () => {
+    if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) return alert("Please select at least one issue or describe the problem.");
+    renderAreaChips(); renderSlots(); showOnlyScreen("screen-address", false);
   };
 
-  window.goToStep2 = () => {
-    if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) {
-      return alert("Please select at least one issue or describe the problem.");
-    }
-    renderSlots();
-    showOnlyScreen("screen-address", false);
+  function renderAreaChips() {
+    document.getElementById("area-chips").innerHTML = serviceAreas.map(area => `
+      <button type="button" onclick="selectAreaChip('${area}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${selectedAreaChip === area ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${area}</button>
+    `).join("");
+  }
+
+  window.selectAreaChip = (area) => {
+    selectedAreaChip = area;
+    const inp = document.getElementById("inp-area");
+    inp.value = area === "Other Area" ? "" : area + " ";
+    inp.focus();
+    renderAreaChips();
   };
 
   window.setDate = (d) => { selectedDate = d; renderSlots(); };
   window.setSlot = (s) => { selectedSlot = s; renderSlots(); };
-
   function renderSlots() {
-    document.getElementById("date-selector").innerHTML = ["Today", "Tomorrow"].map(d => `
-      <button onclick="setDate('${d}')" class="py-2.5 rounded-xl text-xs font-bold border transition ${selectedDate === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">${d}</button>
-    `).join("");
-
-    document.getElementById("slot-selector").innerHTML = ["10 AM - 12 PM", "12 PM - 3 PM", "3 PM - 6 PM", "6 PM - 8 PM"].map(s => `
-      <button onclick="setSlot('${s}')" class="py-2.5 rounded-xl text-xs font-semibold border transition ${selectedSlot === s ? 'bg-blue-50 text-blue-700 border-blue-600 font-bold' : 'bg-white text-slate-600 border-slate-200'}">${s}</button>
-    `).join("");
+    document.getElementById("date-selector").innerHTML = ["Today", "Tomorrow"].map(d => `<button onclick="setDate('${d}')" class="py-2.5 rounded-xl text-xs font-bold border ${selectedDate === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">${d}</button>`).join("");
+    document.getElementById("slot-selector").innerHTML = ["10 AM - 12 PM", "12 PM - 3 PM", "3 PM - 6 PM", "6 PM - 8 PM"].map(s => `<button onclick="setSlot('${s}')" class="py-2.5 rounded-xl text-xs font-semibold border ${selectedSlot === s ? 'bg-blue-50 text-blue-700 border-blue-600 font-bold' : 'bg-white text-slate-600 border-slate-200'}">${s}</button>`).join("");
   }
 
   window.confirmBooking = async () => {
-    const area = document.getElementById("inp-area").value.trim();
-    const address = document.getElementById("inp-address").value.trim();
-    const name = document.getElementById("inp-name").value.trim();
-    const phone = document.getElementById("inp-phone").value.trim();
-    const notes = document.getElementById("issue-notes").value.trim();
-
-    if (!area || !address || !name || phone.length < 10) {
-      return alert("Please fill in your Area, Full Address, Name, and 10-digit Mobile Number.");
-    }
-
+    const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = document.getElementById("inp-phone").value.trim(), notes = document.getElementById("issue-notes").value.trim();
+    if (!area || !address || !name || phone.length < 10) return alert("Please fill in Area, Address, Name, and 10-digit Mobile Number.");
     const btn = document.getElementById("confirm-btn");
-    btn.disabled = true;
-    btn.innerText = "Booking...";
-
+    btn.disabled = true; btn.innerText = "Booking...";
     try {
       const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
-      await addDoc(collection(db, "bookings"), {
-        bookingCode,
-        appliance: activeAppliance.name,
-        charge: activeAppliance.price,
-        issues: selectedIssues,
-        notes,
-        area,
-        address,
-        name,
-        phone,
-        slot: `${selectedDate}, ${selectedSlot}`,
-        statusIndex: 0,
-        techName: "",
-        techPhone: "",
-        createdAt: Date.now()
-      });
-
+      await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeAppliance.name, charge: activeAppliance.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selectedDate}, ${selectedSlot}`, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
       myCodes = [bookingCode, ...myCodes.filter(c => c !== bookingCode)].slice(0, 10);
       localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
       subscribeMyBookings();
-
-      document.getElementById("header-location").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${area}`;
+      document.getElementById("header-location").innerText = area;
       document.getElementById("inp-address").value = "";
       switchNav("track");
-    } catch (err) {
-      alert("Booking failed: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "Confirm Booking";
-    }
+    } catch (err) { alert("Booking failed: " + err.message); }
+    finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
   };
 
   window.lookupBooking = async () => {
@@ -476,90 +376,69 @@
   function renderTrack() {
     const list = document.getElementById("track-list");
     if (liveBookings.length === 0) {
-      list.innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
-          <div class="text-sm font-bold text-slate-800">No bookings found</div>
-          <p class="text-xs text-slate-500 mt-1 mb-4">Book a technician visit or search your Booking ID above.</p>
-          <button onclick="switchNav('home')" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Book Service</button>
-        </div>
-      `;
+      list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center"><div class="text-sm font-bold text-slate-800">No bookings found</div><p class="text-xs text-slate-500 mt-1 mb-4">Book a technician visit or search your Booking ID above.</p><button onclick="switchNav('home')" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Book Service</button></div>`;
       return;
     }
-
-    list.innerHTML = liveBookings.map(b => `
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-        <div class="flex items-start justify-between border-b border-slate-100 pb-3">
-          <div>
-            <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${b.bookingCode}</span>
-            <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.appliance}</h3>
-            <p class="text-xs text-slate-500">${b.slot} • ${b.area}</p>
-          </div>
-          <div class="text-right">
-            <div class="text-xs font-bold text-slate-900">₹${b.charge}</div>
-            <div class="text-[10px] text-slate-400">Visit Fee</div>
-          </div>
-        </div>
-
-        ${b.techName ? `
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${b.techName.charAt(0).toUpperCase()}</div>
-              <div>
-                <div class="text-xs font-bold text-slate-900">${b.techName}</div>
-                <div class="text-[11px] text-slate-500">Verified Technician • 4.9★</div>
-              </div>
+    list.innerHTML = liveBookings.map(b => {
+      const waMsg = encodeURIComponent(`Hi FixPro, my Booking ID is ${b.bookingCode} (${b.appliance}) in ${b.area}. Slot: ${b.slot}`);
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${b.bookingCode}</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.appliance}</h3>
+              <p class="text-xs text-slate-500">${b.slot} • ${b.area}</p>
             </div>
-            ${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Call</a>` : ''}
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-900">₹${b.charge}</div>
+              <div class="text-[10px] text-slate-400">Visit Fee</div>
+            </div>
           </div>
-        ` : ''}
-
-        <div class="space-y-3 pl-2">
-          ${statusSteps.map((st, idx) => {
-            const done = idx < b.statusIndex;
-            const current = idx === b.statusIndex;
-            return `
-              <div class="flex gap-3 items-start">
-                <div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 text-white' : current ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">
-                  ${done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
-                </div>
+          ${b.techName ? `
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${b.techName.charAt(0).toUpperCase()}</div>
                 <div>
-                  <div class="text-xs font-bold ${current ? 'text-blue-600' : done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>
-                  ${current ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}
+                  <div class="text-xs font-bold text-slate-900">${b.techName}</div>
+                  <div class="text-[11px] text-slate-500">Verified Technician • 4.9★</div>
                 </div>
               </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `).join("");
+              ${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Call</a>` : ''}
+            </div>` : ''}
+          <div class="space-y-3 pl-2">
+            ${statusSteps.map((st, idx) => {
+              const done = idx < b.statusIndex, current = idx === b.statusIndex;
+              return `<div class="flex gap-3 items-start"><div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 text-white' : current ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">${done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}</div><div><div class="text-xs font-bold ${current ? 'text-blue-600' : done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>${current ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}</div></div>`;
+            }).join("")}
+          </div>
+          <a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 fill-[#25D366]" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.922 1.922 1.219 2.203 1.359.281.141.453.125.625-.078.172-.203.719-.844.906-1.125.188-.281.375-.234.625-.141.25.094 1.609.766 1.891.906.281.141.469.203.531.313.063.109.063.641-.188 1.344z"/></svg>
+            Coordinate on WhatsApp
+          </a>
+        </div>`;
+    }).join("");
   }
 
   function showOnlyScreen(screenId, showBars = true) {
     ["screen-home", "screen-issues", "screen-address", "screen-track"].forEach(id => {
       const el = document.getElementById(id);
-      if (id === screenId) {
-        el.classList.remove("hidden");
-        if (id === "screen-issues" || id === "screen-address") el.classList.add("flex");
-      } else {
-        el.classList.add("hidden");
-        el.classList.remove("flex");
-      }
+      if (id === screenId) { el.classList.remove("hidden"); if (id === "screen-issues" || id === "screen-address") el.classList.add("flex"); }
+      else { el.classList.add("hidden"); el.classList.remove("flex"); }
     });
     document.getElementById("main-header").style.display = showBars ? "flex" : "none";
     document.getElementById("bottom-nav").style.display = showBars ? "flex" : "none";
+    document.getElementById("wa-float").style.display = showBars ? "flex" : "none";
     window.scrollTo(0, 0);
   }
 
   window.switchNav = (tab) => {
     ["home", "track"].forEach(t => {
-      const btn = document.getElementById(`nav-${t}`);
-      btn.classList.toggle("text-slate-900", t === tab);
-      btn.classList.toggle("text-slate-400", t !== tab);
+      document.getElementById(`nav-${t}`).classList.toggle("text-slate-900", t === tab);
+      document.getElementById(`nav-${t}`).classList.toggle("text-slate-400", t !== tab);
     });
     if (tab === "home") { renderHome(); showOnlyScreen("screen-home", true); }
     if (tab === "track") { renderTrack(); showOnlyScreen("screen-track", true); }
   };
-
   window.backToHome = () => switchNav("home");
   window.backToStep1 = () => showOnlyScreen("screen-issues", false);
 
