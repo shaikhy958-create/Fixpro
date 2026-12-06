@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FixPro — QR Poster Generator</title>
+  <title>FixPro — Store & Partner QR Poster</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -13,13 +13,26 @@
 
   <div class="max-w-md w-full space-y-4">
     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-      <h1 class="text-base font-extrabold text-slate-900">FixPro New QR Poster</h1>
-      <input id="phone-inp" type="tel" placeholder="Apna Helpline Number likhein (Optional)" oninput="drawPoster()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600">
+      <div>
+        <h1 class="text-base font-extrabold text-slate-900">FixPro QR Poster Generator</h1>
+        <p class="text-[11px] text-slate-500">Apna ya kisi Store / Partner ka personal QR poster banayein</p>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+        <div class="text-[11px] font-extrabold text-amber-900">🎁 Store / Partner Details (20% Commission QR):</div>
+        <input id="partner-phone" type="tel" maxlength="10" placeholder="Store / Partner 10-digit Mobile (Optional)" oninput="rebuildQR()" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-600">
+        <input id="partner-shop" type="text" placeholder="Store / Partner Name (e.g. Balaji Electricals)" oninput="drawPoster()" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-600">
+      </div>
+
+      <input id="phone-inp" type="tel" value="8081385059" placeholder="FixPro Helpline Number" oninput="drawPoster()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+
       <div class="grid grid-cols-2 gap-2">
         <button onclick="downloadPoster()" class="bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Download Poster</button>
         <button onclick="downloadPlainQR()" class="bg-blue-600 text-white text-xs font-bold py-3 rounded-xl">Download Only QR</button>
       </div>
-      <p class="text-[11px] text-slate-500 text-center">Button se save na ho toh niche Poster par 2 sec dabaye rakh kar Download karein.</p>
+      <div class="text-[11px] text-slate-500 text-center">
+        QR Link: <span id="qr-url-preview" class="font-mono text-blue-700 break-all"></span>
+      </div>
     </div>
 
     <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
@@ -31,21 +44,36 @@
   <div id="qr-hidden" class="hidden"></div>
 
   <script>
-    const APP_URL = "https://shaikhy958-create.github.io/Fixpro/";
+    const BASE_URL = "https://shaikhy958-create.github.io/Fixpro/";
     const logoImg = new Image();
     let logoLoaded = false;
 
-    new QRCode(document.getElementById("qr-hidden"), {
-      text: APP_URL,
-      width: 380,
-      height: 380,
-      colorDark: "#0F172A",
-      colorLight: "#FFFFFF",
-      correctLevel: QRCode.CorrectLevel.H
-    });
+    const urlRef = (new URLSearchParams(window.location.search).get("ref") || "").replace(/[^a-zA-Z0-9]/g, "");
+    if (urlRef) document.getElementById("partner-phone").value = urlRef;
 
     logoImg.onload = () => { logoLoaded = true; drawPoster(); };
     logoImg.src = "./icon-512.png?v=" + Date.now();
+
+    function getTargetUrl() {
+      const ref = document.getElementById("partner-phone").value.trim().replace(/[^a-zA-Z0-9]/g, "");
+      return ref.length >= 4 ? `${BASE_URL}?ref=${ref}` : BASE_URL;
+    }
+
+    function rebuildQR() {
+      const targetUrl = getTargetUrl();
+      document.getElementById("qr-url-preview").innerText = targetUrl;
+      const qrEl = document.getElementById("qr-hidden");
+      qrEl.innerHTML = "";
+      new QRCode(qrEl, {
+        text: targetUrl,
+        width: 380,
+        height: 380,
+        colorDark: "#0F172A",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      setTimeout(drawPoster, 100);
+    }
 
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -71,106 +99,104 @@
       const qrCanvas = document.querySelector("#qr-hidden canvas");
       if (!qrCanvas) return;
 
+      const ref = document.getElementById("partner-phone").value.trim().replace(/[^a-zA-Z0-9]/g, "");
+      const shop = document.getElementById("partner-shop").value.trim();
+
       // Background
       ctx.fillStyle = "#F8FAFC";
       ctx.fillRect(0, 0, 800, 1080);
 
-      // Top Navy Header
+      // Header
       ctx.fillStyle = "#0F172A";
-      ctx.fillRect(0, 0, 800, 220);
+      ctx.fillRect(0, 0, 800, 210);
 
       if (logoLoaded) {
         ctx.fillStyle = "#FFFFFF";
-        roundRect(ctx, 56, 48, 124, 124, 26);
+        roundRect(ctx, 56, 44, 122, 122, 26);
         ctx.fill();
-        drawRoundedImg(ctx, logoImg, 60, 52, 116, 116, 22);
+        drawRoundedImg(ctx, logoImg, 60, 48, 114, 114, 22);
       }
 
       ctx.textAlign = logoLoaded ? "left" : "center";
-      const tx = logoLoaded ? 206 : 400;
+      const tx = logoLoaded ? 204 : 400;
 
       ctx.fillStyle = "#38BDF8";
       ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("DOORSTEP APPLIANCE REPAIR", tx, 78);
+      ctx.fillText("DOORSTEP APPLIANCE REPAIR", tx, 74);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("FixPro", tx, 138);
+      ctx.font = "800 56px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("FixPro", tx, 134);
 
       ctx.fillStyle = "#CBD5E1";
       ctx.font = "500 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Fast • Verified Technicians • 30-Day Warranty", tx, 176);
+      ctx.fillText("Vasai-Virar • Mira-Bhayandar • Borivali+", tx, 172);
+
+      // Partner Shop Pill (If entered)
+      ctx.textAlign = "center";
+      if (shop || ref) {
+        ctx.fillStyle = "#FEF3C7";
+        roundRect(ctx, 130, 230, 540, 42, 21);
+        ctx.fill();
+        ctx.fillStyle = "#92400E";
+        ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+        const label = shop ? `OFFICIAL PARTNER: ${shop.toUpperCase()}` : `PARTNER ID: ${ref}`;
+        ctx.fillText(label, 400, 258);
+      }
 
       // White QR Card
       ctx.fillStyle = "#FFFFFF";
-      roundRect(ctx, 130, 255, 540, 485, 32);
+      roundRect(ctx, 130, 285, 540, 460, 32);
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#E2E8F0";
       ctx.stroke();
 
-      // Draw QR
-      ctx.drawImage(qrCanvas, 210, 290, 380, 380);
+      ctx.drawImage(qrCanvas, 210, 308, 380, 380);
 
-      // Center Logo inside QR (Paytm/PhonePe style)
       if (logoLoaded) {
         ctx.fillStyle = "#FFFFFF";
-        roundRect(ctx, 354, 434, 92, 92, 18);
+        roundRect(ctx, 354, 452, 92, 92, 18);
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#E2E8F0";
         ctx.stroke();
-        drawRoundedImg(ctx, logoImg, 362, 442, 76, 76, 14);
+        drawRoundedImg(ctx, logoImg, 362, 460, 76, 76, 14);
       }
 
-      ctx.textAlign = "center";
       ctx.fillStyle = "#2563EB";
-      ctx.font = "800 25px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("SCAN TO BOOK & TRACK LIVE", 400, 712);
+      ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("SCAN TO BOOK & TRACK LIVE", 400, 722);
 
-      // Rate Card Section
+      // Rates
       ctx.fillStyle = "#0F172A";
-      ctx.font = "800 23px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("TRANSPARENT INSPECTION CHARGES", 400, 788);
+      ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("TRANSPARENT INSPECTION CHARGES", 400, 790);
 
       const rates = [
-        ["Washing Machine", "₹249"],
-        ["Air Conditioner", "₹299"],
-        ["Refrigerator", "₹249"],
-        ["Dishwasher", "₹299"],
-        ["Microwave", "₹199"],
-        ["Clothes Dryer", "₹249"]
+        ["Washing Machine", "₹249"], ["Air Conditioner", "₹299"],
+        ["Refrigerator", "₹249"], ["Dishwasher", "₹299"],
+        ["Microwave", "₹199"], ["Clothes Dryer", "₹249"]
       ];
-
       rates.forEach((item, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const x = 60 + col * 350;
-        const y = 818 + row * 62;
-
+        const col = i % 2, row = Math.floor(i / 2);
+        const x = 60 + col * 350, y = 816 + row * 60;
         ctx.fillStyle = "#FFFFFF";
-        roundRect(ctx, x, y, 330, 50, 14);
+        roundRect(ctx, x, y, 330, 48, 14);
         ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "#CBD5E1";
-        ctx.stroke();
-
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#1E293B";
-        ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText(item[0], x + 18, y + 32);
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#059669";
-        ctx.font = "800 21px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText(item[1], x + 312, y + 32);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = "#CBD5E1"; ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillStyle = "#1E293B"; ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(item[0], x + 18, y + 31);
+        ctx.textAlign = "right"; ctx.fillStyle = "#059669"; ctx.font = "800 21px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(item[1], x + 312, y + 31);
       });
 
       const phone = document.getElementById("phone-inp").value.trim();
       ctx.textAlign = "center";
       ctx.fillStyle = "#475569";
-      ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(phone ? `Helpline: ${phone}  •  Install App From Website` : "Scan with Phone Camera or Google Lens", 400, 1045);
+      ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+      const footerTxt = [phone ? `Helpline: ${phone}` : "", ref ? `Ref: ${ref}` : "30-Day Service Warranty"].filter(Boolean).join("  •  ");
+      ctx.fillText(footerTxt, 400, 1042);
 
       document.getElementById("poster-preview").src = canvas.toDataURL("image/png");
     }
@@ -178,22 +204,18 @@
     function saveCanvas(canvas, filename) {
       canvas.toBlob(async (blob) => {
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         try {
           const file = new File([blob], filename, { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: filename });
-          }
+          if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: filename });
         } catch (e) {}
       }, "image/png");
     }
 
     function downloadPoster() {
-      saveCanvas(document.getElementById("poster"), "FixPro-QR-Poster.png");
+      const ref = document.getElementById("partner-phone").value.trim();
+      saveCanvas(document.getElementById("poster"), ref ? `FixPro-Partner-${ref}.png` : "FixPro-QR-Poster.png");
     }
 
     function downloadPlainQR() {
@@ -201,19 +223,16 @@
       const out = document.createElement("canvas");
       out.width = 440; out.height = 440;
       const ctx = out.getContext("2d");
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, 440, 440);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, 440, 440);
       ctx.drawImage(qrCanvas, 30, 30, 380, 380);
       if (logoLoaded) {
-        ctx.fillStyle = "#FFFFFF";
-        roundRect(ctx, 174, 174, 92, 92, 18);
-        ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; roundRect(ctx, 174, 174, 92, 92, 18); ctx.fill();
         drawRoundedImg(ctx, logoImg, 182, 182, 76, 76, 14);
       }
       saveCanvas(out, "FixPro-QR-Only.png");
     }
 
-    setTimeout(drawPoster, 350);
+    rebuildQR();
   </script>
 </body>
 </html>
