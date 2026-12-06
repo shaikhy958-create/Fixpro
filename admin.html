@@ -44,7 +44,6 @@
       </div>
     </header>
 
-    <!-- New Booking Alert Banner -->
     <div id="new-alert-bar" class="hidden bg-emerald-600 text-white px-4 py-3 flex items-center justify-between animate-pulse">
       <span class="text-xs font-extrabold" id="new-alert-text">🆕 New Booking Received!</span>
       <button onclick="document.getElementById('new-alert-bar').classList.add('hidden')" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">OK</button>
@@ -56,7 +55,9 @@
         <button onclick="setFilter('active')" id="flt-active" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">Active</button>
         <button onclick="setFilter('done')" id="flt-done" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">Completed</button>
       </div>
-      <div id="admin-list" class="space-y-4"><div class="text-center text-xs text-slate-400 py-10">Loading live bookings...</div></div>
+      <div id="admin-list" class="space-y-4">
+        <div class="text-center text-xs text-slate-400 py-10">Loading live bookings...</div>
+      </div>
     </div>
   </div>
 
@@ -78,7 +79,7 @@
 
   const db = getFirestore(initializeApp(firebaseConfig));
   const statusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
-  let allBookings = [], currentFilter = "all", initialLoad = true, audioCtx = null, alertsEnabled = false;
+  let allBookings = [], currentFilter = "all", initialLoad = true, audioCtx = null;
 
   function playBeep() {
     try {
@@ -95,7 +96,6 @@
   }
 
   window.enableAlerts = async () => {
-    alertsEnabled = true;
     playBeep();
     if ("Notification" in window && Notification.permission !== "granted") {
       await Notification.requestPermission();
@@ -107,11 +107,11 @@
 
   function notifyNewBooking(b) {
     playBeep();
-    document.getElementById("new-alert-text").innerText = `🆕 New: ${b.appliance} in ${b.area} (${b.name})`;
+    document.getElementById("new-alert-text").innerText = `New: ${b.appliance} in ${b.area} (${b.name})`;
     document.getElementById("new-alert-bar").classList.remove("hidden");
     if ("Notification" in window && Notification.permission === "granted") {
       try {
-        new Notification("🔧 New FixPro Booking!", {
+        new Notification("New FixPro Booking!", {
           body: `${b.appliance} • ${b.area} • ${b.name} (+91 ${b.phone})`,
           icon: "./icon-192.png"
         });
@@ -120,16 +120,24 @@
   }
 
   window.checkPin = () => {
-    if (document.getElementById("pin-input").value === ADMIN_PIN) {
-      sessionStorage.setItem("fp_adm", "1"); unlock();
-    } else alert("Wrong PIN!");
+    if (document.getElementById("pin-input").value.trim() === ADMIN_PIN) {
+      sessionStorage.setItem("fp_adm", "1");
+      unlock();
+    } else {
+      alert("Wrong PIN!");
+    }
   };
+
+  document.getElementById("pin-input").addEventListener("keyup", (e) => {
+    if (e.key === "Enter") window.checkPin();
+  });
 
   function unlock() {
     document.getElementById("lock-screen").classList.add("hidden");
     document.getElementById("admin-panel").classList.remove("hidden");
     listenBookings();
   }
+
   if (sessionStorage.getItem("fp_adm") === "1") unlock();
 
   function listenBookings() {
@@ -149,15 +157,22 @@
   window.setFilter = (f) => {
     currentFilter = f;
     ["all", "active", "done"].forEach(k => {
-      document.getElementById(`flt-${k}`).className = k === f ? "flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white" : "flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600";
+      document.getElementById(`flt-${k}`).className = k === f
+        ? "flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white"
+        : "flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600";
     });
     renderList();
   };
 
   function renderList() {
     const list = document.getElementById("admin-list");
-    const filtered = allBookings.filter(b => currentFilter === "active" ? b.statusIndex < 4 : currentFilter === "done" ? b.statusIndex === 4 : true);
-    if (filtered.length === 0) { list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No bookings in this list.</div>`; return; }
+    const filtered = allBookings.filter(b =>
+      currentFilter === "active" ? b.statusIndex < 4 : currentFilter === "done" ? b.statusIndex === 4 : true
+    );
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No bookings in this list.</div>`;
+      return;
+    }
 
     list.innerHTML = filtered.map(b => `
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
@@ -196,3 +211,16 @@
     await updateDoc(doc(db, "bookings", docId), {
       statusIndex: parseInt(document.getElementById(`st-${docId}`).value),
       techName: document.getElementById(`tn-${docId}`).value.trim(),
+      techPhone: document.getElementById(`tp-${docId}`).value.trim()
+    });
+    alert("Updated live!");
+  };
+
+  window.deleteBooking = async (docId) => {
+    if (confirm("Delete this booking?")) {
+      await deleteDoc(doc(db, "bookings", docId));
+    }
+  };
+</script>
+</body>
+</html>
