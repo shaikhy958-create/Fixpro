@@ -23,8 +23,54 @@
 
 <div class="app-shell flex flex-col">
 
+  <!-- MOBILE NUMBER REGISTRATION MODAL (First Open, No OTP) -->
+  <div id="reg-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center gap-3">
+        <img src="./icon-192.png" alt="FixPro" class="w-12 h-12 rounded-2xl border border-slate-200 shadow-sm" />
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Welcome to FixPro</h2>
+          <p class="text-xs text-slate-500">Vasai-Virar • Mira-Bhayandar • Mumbai</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">Quick booking aur live tracking ke liye apna <b>10-digit Mobile Number</b> register karein (No OTP needed):</p>
+      <div class="space-y-2.5">
+        <input id="reg-name" type="text" placeholder="Your Name (Optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600" />
+        <div class="flex">
+          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-700 text-sm font-bold">+91</span>
+          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-3 text-sm font-semibold focus:bg-white focus:outline-none focus:border-blue-600" />
+        </div>
+        <p id="reg-err" class="hidden text-xs font-semibold text-red-600"></p>
+      </div>
+      <button onclick="registerPhone()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-sm">
+        Continue to FixPro →
+      </button>
+    </div>
+  </div>
+
+  <!-- PERMANENT INSTALL HELP MODAL -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="./icon-192.png" class="w-10 h-10 rounded-xl border border-slate-200" alt="FixPro" />
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Install FixPro App</h3>
+            <p class="text-[11px] text-slate-500">Add to your phone Home Screen</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
+        <p><b>Android (Chrome):</b> Upar right side me <b>⋮ (3 dots)</b> dabayein → <b>"Add to Home screen"</b> → <b>Install</b> karein.</p>
+        <p class="border-t border-slate-200 pt-2"><b>iPhone (Safari):</b> Niche <b>Share (⬆️)</b> button dabayein → <b>"Add to Home Screen"</b> chunein.</p>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full bg-blue-600 text-white font-bold text-xs py-3 rounded-xl">Got It</button>
+    </div>
+  </div>
+
   <!-- TOP HEADER -->
-  <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+  <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-3.5 py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
       <img src="./icon-192.png" alt="FixPro" class="w-10 h-10 rounded-xl shadow-sm border border-slate-200 object-cover shrink-0" />
       <div class="min-w-0">
@@ -32,14 +78,14 @@
         <div class="text-[11px] font-medium text-slate-500 mt-0.5 truncate" id="header-location">Vasai-Virar • Mira-Bhayandar • Borivali</div>
       </div>
     </div>
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="perm-install-btn" onclick="handleInstallClick()" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-sm flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        Install
+      </button>
       <button onclick="shareApp()" title="Share App" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
       </button>
-      <div class="flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-full text-xs font-semibold text-slate-700">
-        <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-        4.8
-      </div>
     </div>
   </header>
 
@@ -54,9 +100,12 @@
       <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-blue-500/20 blur-xl"></div>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 shadow-sm">
-      <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-      <p class="text-[11px] text-slate-600 font-medium truncate">Serving: <b class="text-slate-800">Virar, Nalasopara, Vasai, Naigaon, Bhayandar, Mira Rd, Borivali+</b></p>
+    <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+        <p class="text-[11px] text-slate-600 font-medium truncate">Serving: <b class="text-slate-800">Virar, Nalasopara, Vasai, Mira Rd, Borivali+</b></p>
+      </div>
+      <button onclick="openRegModal()" id="user-phone-pill" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg shrink-0">Register</button>
     </div>
 
     <div id="active-booking-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer" onclick="switchNav('track')">
@@ -82,38 +131,39 @@
     <!-- SECOND-HAND APPLIANCES SECTION -->
     <div class="pt-3 border-t border-slate-200/80 space-y-3">
       <div class="bg-gradient-to-r from-emerald-900 to-teal-800 rounded-2xl p-4 text-white shadow-sm">
-        <span class="inline-block bg-emerald-400/20 text-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1.5">
-          Tested Second-Hand Stock
-        </span>
+        <span class="inline-block bg-emerald-400/20 text-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1.5">Tested Second-Hand Stock</span>
         <h2 class="text-lg font-extrabold leading-snug">Kya aap Second-Hand Appliances dhoondh rahe hain?</h2>
         <p class="text-[11px] text-emerald-100 mt-1">FixPro experts se tested • 6 Months tak Warranty • ₹15,000 tak Free Delivery!</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3" id="buy-grid"></div>
 
+      <!-- WANT SOMETHING ELSE TO BUY CARD -->
+      <div onclick="openBuy('other')" class="bg-white border-2 border-dashed border-emerald-400 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-emerald-50/40 active:scale-[0.99] transition shadow-sm">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Want Something Else to Buy?</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Dishwasher, Dryer, TV, Freezer ya koi aur item batayein</p>
+        </div>
+        <span class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">Request →</span>
+      </div>
+
       <div class="bg-white border border-slate-200 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center shadow-sm">
-        <div>
-          <div class="text-xs font-extrabold text-slate-900">100% Tested</div>
-          <div class="text-[10px] text-slate-500">Engineer Checked</div>
-        </div>
-        <div class="border-x border-slate-100">
-          <div class="text-xs font-extrabold text-emerald-600">Warranty</div>
-          <div class="text-[10px] text-slate-500">Up to 6 Months</div>
-        </div>
-        <div>
-          <div class="text-xs font-extrabold text-blue-600">Free Delivery</div>
-          <div class="text-[10px] text-slate-500">₹15,000 tak</div>
-        </div>
+        <div><div class="text-xs font-extrabold text-slate-900">100% Tested</div><div class="text-[10px] text-slate-500">Engineer Checked</div></div>
+        <div class="border-x border-slate-100"><div class="text-xs font-extrabold text-emerald-600">Warranty</div><div class="text-[10px] text-slate-500">Up to 6 Months</div></div>
+        <div><div class="text-xs font-extrabold text-blue-600">Free Delivery</div><div class="text-[10px] text-slate-500">₹15,000 tak</div></div>
       </div>
     </div>
 
-    <!-- SHARE APP CARD -->
-    <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+    <!-- SHARE & DOWNLOAD CARD -->
+    <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-2">
       <div>
-        <div class="text-xs font-extrabold text-slate-900">Share FixPro with Family & Neighbors</div>
-        <div class="text-[11px] text-slate-600 mt-0.5">Repair or buy tested used appliances</div>
+        <div class="text-xs font-extrabold text-slate-900">Share or Install FixPro App</div>
+        <div class="text-[11px] text-slate-600 mt-0.5">Repair & certified used appliances</div>
       </div>
-      <button onclick="shareApp()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 shadow-sm">Share App</button>
+      <div class="flex gap-1.5 shrink-0">
+        <button onclick="handleInstallClick()" id="card-install-btn" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl">Download</button>
+        <button onclick="shareApp()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Share</button>
+      </div>
     </div>
   </main>
 
@@ -191,38 +241,44 @@
     </div>
   </section>
 
-  <!-- SCREEN 4: BUY USED APPLIANCE -->
+  <!-- SCREEN 4: BUY USED APPLIANCE (STANDARD + CUSTOM) -->
   <section id="screen-buy" class="hidden flex-1 flex-col fade-in">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
       <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
       </button>
       <div class="flex-1">
-        <h2 class="text-base font-bold text-slate-900" id="buy-title">Buy Used Refrigerator</h2>
+        <h2 class="text-base font-bold text-slate-900" id="buy-title">Buy Used Appliance</h2>
         <p class="text-xs text-slate-500">Rate card & area chunein</p>
       </div>
-      <span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-200" id="buy-warranty-badge">6 Months Warranty</span>
+      <span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-200" id="buy-warranty-badge">Warranty</span>
     </div>
 
     <div class="p-4 space-y-4 flex-1">
-      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <div id="buy-hero-card" class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div class="w-full h-48 bg-white flex items-center justify-center p-3">
           <img id="buy-hero-img" src="" alt="" class="max-h-full max-w-full object-contain" />
         </div>
         <div class="p-3.5 flex items-center justify-between bg-emerald-50/70 border-t border-emerald-100">
           <div>
-            <div class="text-xs font-extrabold text-emerald-950" id="buy-warranty-text">6 Months FixPro Service Warranty</div>
+            <div class="text-xs font-extrabold text-emerald-950" id="buy-warranty-text">Service Warranty</div>
             <div class="text-[11px] text-emerald-700">₹15,000 tak ke order par Free Delivery!</div>
           </div>
           <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg shrink-0">Verified</span>
         </div>
       </div>
 
+      <!-- Custom Item Name Box (Only for "Want Something Else") -->
+      <div id="buy-custom-item-box" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kaunsa Appliance Kharidna Hai? *</div>
+        <input id="buy-custom-item" type="text" placeholder="e.g., Dishwasher, Clothes Dryer, Deep Freezer, TV..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-emerald-600">
+      </div>
+
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Kitne Rupees Ka Chahiye? (Rate Card) *</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400" id="buy-budget-heading">1. Kitne Rupees Ka Chahiye? *</div>
         <div id="buy-rates-container" class="space-y-2"></div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ya Apna Budget Likhein (Optional)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" id="buy-budget-label">Ya Apna Budget Likhein (Optional)</label>
           <input id="buy-custom-budget" type="text" placeholder="e.g., Around ₹5,000 or 5 Star model" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
         </div>
       </div>
@@ -300,6 +356,93 @@
   const db = getFirestore(initializeApp(firebaseConfig));
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
+  // --- PERMANENT INSTALL LOGIC ---
+  let deferredPrompt = null;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    document.getElementById("perm-install-btn").classList.add("hidden");
+    document.getElementById("card-install-btn").classList.add("hidden");
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  window.handleInstallClick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("perm-install-btn").classList.add("hidden");
+        document.getElementById("card-install-btn").classList.add("hidden");
+      }
+      deferredPrompt = null;
+    } else {
+      document.getElementById("install-modal").classList.remove("hidden");
+    }
+  };
+  window.closeInstallModal = () => document.getElementById("install-modal").classList.add("hidden");
+
+  // --- PHONE REGISTRATION (NO OTP, VALIDATION) ---
+  function isValidIndianPhone(p) {
+    return /^[6-9]\d{9}$/.test(p) && !/^(\d)\1{9}$/.test(p);
+  }
+
+  let savedPhone = localStorage.getItem("fixpro_user_phone") || "";
+  let savedName = localStorage.getItem("fixpro_user_name") || "";
+
+  function applyUserPhoneUI() {
+    const pill = document.getElementById("user-phone-pill");
+    if (savedPhone) {
+      pill.innerText = `+91 ${savedPhone}`;
+      document.getElementById("inp-phone").value = savedPhone;
+      document.getElementById("buy-phone").value = savedPhone;
+    }
+    if (savedName) {
+      document.getElementById("inp-name").value = savedName;
+      document.getElementById("buy-name").value = savedName;
+    }
+  }
+
+  window.openRegModal = () => {
+    document.getElementById("reg-phone").value = savedPhone;
+    document.getElementById("reg-name").value = savedName;
+    document.getElementById("reg-err").classList.add("hidden");
+    document.getElementById("reg-modal").classList.remove("hidden");
+  };
+
+  window.registerPhone = async () => {
+    const phone = document.getElementById("reg-phone").value.trim();
+    const name = document.getElementById("reg-name").value.trim();
+    const errEl = document.getElementById("reg-err");
+
+    if (!isValidIndianPhone(phone)) {
+      errEl.innerText = "Kripya sahi 10-digit Indian mobile number daalein (6, 7, 8 ya 9 se shuru).";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    savedPhone = phone;
+    savedName = name;
+    localStorage.setItem("fixpro_user_phone", phone);
+    localStorage.setItem("fixpro_user_name", name);
+    applyUserPhoneUI();
+    document.getElementById("reg-modal").classList.add("hidden");
+    subscribeMyBookings();
+
+    try {
+      await addDoc(collection(db, "customers"), { phone, name, createdAt: Date.now() });
+    } catch (e) {}
+  };
+
+  if (!savedPhone) {
+    document.getElementById("reg-modal").classList.remove("hidden");
+  } else {
+    applyUserPhoneUI();
+  }
+
+  // --- DATA ---
   const serviceAreas = ["Vasai", "Virar", "Nalasopara", "Naigaon", "Bhayandar", "Mira Road", "Dahisar", "Borivali", "Kandivali", "Malad", "Other Area"];
 
   const appliances = [
@@ -379,8 +522,12 @@
 
   function subscribeMyBookings() {
     if (unsubTrack) unsubTrack();
-    if (myCodes.length === 0) { liveBookings = []; updateBanner(); renderTrack(); return; }
-    unsubTrack = onSnapshot(query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10))), (snap) => {
+    let q = null;
+    if (myCodes.length > 0) q = query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10)));
+    else if (savedPhone) q = query(collection(db, "bookings"), where("phone", "==", savedPhone));
+    else { liveBookings = []; updateBanner(); renderTrack(); return; }
+
+    unsubTrack = onSnapshot(q, (snap) => {
       liveBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
       updateBanner(); renderTrack();
     });
@@ -491,7 +638,7 @@
 
   window.confirmBooking = async () => {
     const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = document.getElementById("inp-phone").value.trim(), notes = document.getElementById("issue-notes").value.trim();
-    if (!area || !address || !name || phone.length < 10) return alert("Please fill in Area, Address, Name, and 10-digit Mobile Number.");
+    if (!area || !address || !name || !isValidIndianPhone(phone)) return alert("Please fill Area, Address, Name, and a valid 10-digit Mobile Number.");
     const btn = document.getElementById("confirm-btn");
     btn.disabled = true; btn.innerText = "Booking...";
     try {
@@ -510,18 +657,37 @@
     finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
   };
 
+  // --- BUY USED (STANDARD + "OTHER") ---
   window.openBuy = (id) => {
-    activeBuyApp = usedAppliances.find(u => u.id === id);
-    selectedBuyRate = activeBuyApp.rates[0];
-    document.getElementById("buy-title").innerText = `Buy Used ${activeBuyApp.name}`;
-    document.getElementById("buy-warranty-badge").innerText = activeBuyApp.warranty;
-    document.getElementById("buy-warranty-text").innerText = `${activeBuyApp.warranty} by FixPro`;
-    const heroImg = document.getElementById("buy-hero-img");
-    delete heroImg.dataset.step;
-    heroImg.onerror = () => window.handleBuyImgErr(heroImg, activeBuyApp.altImg, activeBuyApp.fallback);
-    heroImg.src = activeBuyApp.img;
     document.getElementById("buy-custom-budget").value = "";
-    renderBuyRates();
+    document.getElementById("buy-custom-item").value = "";
+    if (id === "other") {
+      activeBuyApp = { id: "other", name: "Custom Appliance", warranty: "Service Warranty", rates: [] };
+      selectedBuyRate = null;
+      document.getElementById("buy-title").innerText = "Want Something Else?";
+      document.getElementById("buy-warranty-badge").innerText = "Warranty Included";
+      document.getElementById("buy-hero-card").classList.add("hidden");
+      document.getElementById("buy-custom-item-box").classList.remove("hidden");
+      document.getElementById("buy-rates-container").innerHTML = "";
+      document.getElementById("buy-budget-heading").innerText = "1. Aapka Budget (₹) *";
+      document.getElementById("buy-budget-label").innerText = "Approx Budget Likhein *";
+      document.getElementById("buy-footer-price").innerText = "Custom Budget";
+    } else {
+      activeBuyApp = usedAppliances.find(u => u.id === id);
+      selectedBuyRate = activeBuyApp.rates[0];
+      document.getElementById("buy-title").innerText = `Buy Used ${activeBuyApp.name}`;
+      document.getElementById("buy-warranty-badge").innerText = activeBuyApp.warranty;
+      document.getElementById("buy-warranty-text").innerText = `${activeBuyApp.warranty} by FixPro`;
+      document.getElementById("buy-hero-card").classList.remove("hidden");
+      document.getElementById("buy-custom-item-box").classList.add("hidden");
+      document.getElementById("buy-budget-heading").innerText = "1. Kitne Rupees Ka Chahiye? (Rate Card) *";
+      document.getElementById("buy-budget-label").innerText = "Ya Apna Budget Likhein (Optional)";
+      const heroImg = document.getElementById("buy-hero-img");
+      delete heroImg.dataset.step;
+      heroImg.onerror = () => window.handleBuyImgErr(heroImg, activeBuyApp.altImg, activeBuyApp.fallback);
+      heroImg.src = activeBuyApp.img;
+      renderBuyRates();
+    }
     renderAreaChips("buy-area-chips", selectedBuyAreaChip, "selectBuyAreaChip");
     showOnlyScreen("screen-buy", false);
   };
@@ -552,33 +718,29 @@
   };
 
   window.confirmBuy = async () => {
-    const area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), custom = document.getElementById("buy-custom-budget").value.trim();
-    if (!area || !name || phone.length < 10) return alert("Please select Area, enter Name, and 10-digit Mobile Number.");
+    const isOther = activeBuyApp.id === "other";
+    const customItem = document.getElementById("buy-custom-item").value.trim();
+    const area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), customBudget = document.getElementById("buy-custom-budget").value.trim();
+    if (isOther && (!customItem || !customBudget)) return alert("Kripya batayein kaunsa appliance chahiye aur aapka budget kya hai.");
+    if (!area || !name || !isValidIndianPhone(phone)) return alert("Please select Area, enter Name, and a valid 10-digit Mobile Number.");
+
     const btn = document.getElementById("buy-confirm-btn");
     btn.disabled = true; btn.innerText = "Sending...";
     try {
       const bookingCode = "BUY-" + Math.floor(1000 + Math.random() * 9000);
-      const budgetStr = custom ? `${selectedBuyRate.price} (${custom})` : selectedBuyRate.price;
+      const itemName = isOther ? customItem : activeBuyApp.name;
+      const budgetStr = isOther ? customBudget : (customBudget ? `${selectedBuyRate.price} (${customBudget})` : selectedBuyRate.price);
+      const issueTags = isOther ? ["Custom Used Request", "Free Delivery upto 15k"] : [selectedBuyRate.label, activeBuyApp.warranty, "Free Delivery upto 15k"];
+
       await addDoc(collection(db, "bookings"), {
-        bookingCode,
-        appliance: `BUY USED: ${activeBuyApp.name}`,
-        charge: budgetStr,
-        issues: [selectedBuyRate.label, activeBuyApp.warranty, "Free Delivery upto 15k"],
-        notes: custom,
-        area,
-        address: "Delivery Inquiry (Call for stock photos)",
-        name,
-        phone,
-        slot: "Used Appliance Inquiry",
-        statusIndex: 0,
-        techName: "",
-        techPhone: "",
-        createdAt: Date.now()
+        bookingCode, appliance: `BUY USED: ${itemName}`, charge: budgetStr, issues: issueTags,
+        notes: customBudget, area, address: "Delivery Inquiry (Call for stock photos)", name, phone,
+        slot: "Used Appliance Inquiry", statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now()
       });
       await sendEmailAlert({
-        _subject: `New BUY Inquiry: ${bookingCode} (${activeBuyApp.name} - ${area})`,
-        Inquiry_ID: bookingCode, Type: "BUY SECOND-HAND APPLIANCE", Appliance: `${activeBuyApp.name} (${selectedBuyRate.label})`,
-        Warranty: activeBuyApp.warranty, Delivery: "Free Delivery up to Rs.15,000", Budget: "Rs." + budgetStr, Customer_Name: name, Mobile: "+91 " + phone, Area: area,
+        _subject: `New BUY Inquiry: ${bookingCode} (${itemName} - ${area})`,
+        Inquiry_ID: bookingCode, Type: "BUY SECOND-HAND APPLIANCE", Appliance: itemName,
+        Budget: "Rs." + budgetStr, Delivery: "Free Delivery up to Rs.15,000", Customer_Name: name, Mobile: "+91 " + phone, Area: area,
         Owner_Panel: "https://shaikhy958-create.github.io/Fixpro/admin.html"
       });
       saveCodeAndTrack(bookingCode, area);
