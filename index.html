@@ -80,7 +80,6 @@
       <div class="grid grid-cols-2 gap-3" id="appliance-grid"></div>
     </div>
 
-    <!-- Share App Card -->
     <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
       <div>
         <div class="text-xs font-extrabold text-slate-900">Share FixPro with Family & Neighbors</div>
@@ -160,7 +159,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Preferred Time Slot</div>
         <div class="grid grid-cols-2 gap-2.5" id="date-selector"></div>
-        <div class="grid grid-cols-2 gap-2.5" id="slot-selector"></div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1" id="slot-selector"></div>
       </div>
     </div>
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
@@ -210,6 +209,8 @@
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const OWNER_WA = "918081385059";
+  const WEB3FORMS_KEY = "341153e9-5426-40fc-97fe-05f514e24eb3";
+
   const firebaseConfig = {
     apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
     authDomain: "fixpro-99cbe.firebaseapp.com",
@@ -245,15 +246,9 @@
 
   window.shareApp = async () => {
     const shareData = { title: "FixPro Appliance Repair", text: "Need Washing Machine, AC, Fridge or Microwave repair? Book trusted doorstep service on FixPro:", url: window.location.origin + window.location.pathname };
-    if (navigator.share) {
-      try { await navigator.share(shareData); return; } catch (e) {}
-    }
-    try {
-      await navigator.clipboard.writeText(shareData.url);
-      alert("App link copied! Share it on WhatsApp.");
-    } catch (e) {
-      window.open(`https://wa.me/?text=${encodeURIComponent(shareData.text + " " + shareData.url)}`, "_blank");
-    }
+    if (navigator.share) { try { await navigator.share(shareData); return; } catch (e) {} }
+    try { await navigator.clipboard.writeText(shareData.url); alert("App link copied! Share it on WhatsApp."); }
+    catch (e) { window.open(`https://wa.me/?text=${encodeURIComponent(shareData.text + " " + shareData.url)}`, "_blank"); }
   };
 
   function subscribeMyBookings() {
@@ -352,6 +347,30 @@
     try {
       const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
       await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeAppliance.name, charge: activeAppliance.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selectedDate}, ${selectedSlot}`, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
+
+      // Send instant Gmail alert
+      try {
+        await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `New FixPro Booking: ${bookingCode} (${activeAppliance.name} - ${area})`,
+            from_name: "FixPro App",
+            Booking_ID: bookingCode,
+            Appliance: activeAppliance.name,
+            Inspection_Fee: "Rs." + activeAppliance.price,
+            Issues: (selectedIssues.join(", ") || "See note") + (notes ? " | Note: " + notes : ""),
+            Customer_Name: name,
+            Mobile: "+91 " + phone,
+            Area: area,
+            Address: address,
+            Time_Slot: `${selectedDate}, ${selectedSlot}`,
+            Owner_Panel: "https://shaikhy958-create.github.io/Fixpro/admin.html"
+          })
+        });
+      } catch (mailErr) {}
+
       myCodes = [bookingCode, ...myCodes.filter(c => c !== bookingCode)].slice(0, 10);
       localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
       subscribeMyBookings();
