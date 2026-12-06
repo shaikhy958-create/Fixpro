@@ -343,7 +343,6 @@
     </button>
   </nav>
 </div>
-
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot, orderBy, limit, doc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -720,13 +719,6 @@
   };
 
   function renderTrack() {
-    const list = document.getElementById("track-list");
-    if (liveBookings.length === 0) {
-      list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center"><div class="text-sm font-bold">No requests yet</div><button onclick="switchNav('home')" class="mt-3 bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Go to Home</button></div>`;
-      return;
-    }
-    list.innerHTML = liveBookings.map(b => {
-      function renderTrack() {
     const list = document.getElementById("track-list");
     if (liveBookings.length === 0) {
       list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center"><div class="text-sm font-bold">No requests yet</div><button onclick="switchNav('home')" class="mt-3 bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Go to Home</button></div>`;
