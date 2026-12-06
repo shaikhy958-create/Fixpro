@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="referrer" content="origin" />
   <meta name="theme-color" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="FixPro" />
@@ -210,7 +209,7 @@
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const OWNER_WA = "918081385059";
-  const OWNER_EMAIL_URL = "https://formsubmit.co/ajax/Fixprorepairing@gmail.com";
+  const FORMSPREE_URL = "https://formspree.io/f/mkjbnzgq";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
@@ -349,15 +348,13 @@
       const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
       await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeAppliance.name, charge: activeAppliance.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selectedDate}, ${selectedSlot}`, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
 
-      // Send Gmail Alert via FormSubmit
+      // Send Gmail Alert via Formspree
       try {
-        await fetch(OWNER_EMAIL_URL, {
+        await fetch(FORMSPREE_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
             _subject: `New FixPro Booking: ${bookingCode} (${activeAppliance.name} - ${area})`,
-            _template: "table",
-            _captcha: "false",
             Booking_ID: bookingCode,
             Appliance: activeAppliance.name,
             Inspection_Fee: "Rs." + activeAppliance.price,
