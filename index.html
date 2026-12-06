@@ -9,61 +9,86 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>FixPro — Repair & Used Appliances (Vasai-Virar & Mumbai)</title>
+  <title>FixPro — Repair & Used Appliances</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #E2E8F0; -webkit-tap-highlight-color: transparent; }
-    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background-color: #F8FAFC; position: relative; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15); padding-bottom: 88px; }
-    .fade-in { animation: fadeIn 0.2s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E2E8F0; -webkit-tap-highlight-color: transparent; }
+    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background: #F8FAFC; position: relative; box-shadow: 0 20px 50px rgba(15,23,42,0.15); padding-bottom: 88px; }
   </style>
 </head>
 <body class="text-slate-900">
-
 <div class="app-shell flex flex-col">
 
-  <!-- MOBILE NUMBER REGISTRATION MODAL (First Open, No OTP) -->
+  <!-- MOBILE REGISTRATION MODAL (NO OTP) -->
   <div id="reg-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl fade-in">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
-        <img src="./icon-192.png" alt="FixPro" class="w-12 h-12 rounded-2xl border border-slate-200 shadow-sm" />
+        <img src="./icon-192.png" alt="FixPro" class="w-12 h-12 rounded-2xl border border-slate-200" />
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Welcome to FixPro</h2>
+          <h2 class="text-lg font-extrabold">Welcome to FixPro</h2>
           <p class="text-xs text-slate-500">Vasai-Virar • Mira-Bhayandar • Mumbai</p>
         </div>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">Quick booking aur live tracking ke liye apna <b>10-digit Mobile Number</b> register karein (No OTP needed):</p>
+      <p class="text-xs text-slate-600">Quick booking aur live tracking ke liye apna <b>10-digit Mobile Number</b> register karein (No OTP):</p>
       <div class="space-y-2.5">
-        <input id="reg-name" type="text" placeholder="Your Name (Optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600" />
+        <input id="reg-name" type="text" placeholder="Your Name (Optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600" />
         <div class="flex">
           <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-700 text-sm font-bold">+91</span>
-          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-3 text-sm font-semibold focus:bg-white focus:outline-none focus:border-blue-600" />
+          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-3 text-sm font-semibold outline-none focus:border-blue-600" />
         </div>
+        <input id="reg-ref" type="text" placeholder="Referral Code / Friend Mobile (Optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-blue-600" />
         <p id="reg-err" class="hidden text-xs font-semibold text-red-600"></p>
       </div>
-      <button onclick="registerPhone()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-sm">
-        Continue to FixPro →
-      </button>
+      <button onclick="registerPhone()" class="w-full bg-slate-900 text-white font-bold text-sm py-3.5 rounded-xl">Continue to FixPro →</button>
     </div>
   </div>
 
-  <!-- PERMANENT INSTALL HELP MODAL -->
+  <!-- REFER & EARN 20% MODAL -->
+  <div id="refer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Partner Program</span>
+          <h3 class="text-base font-extrabold mt-1">Refer & Get 20% Commission!</h3>
+        </div>
+        <button onclick="closeReferModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1.5">
+        <p><b>Kaise Kaam Karta Hai:</b></p>
+        <p>1. Niche apna personal link friends, neighbors ya customers ko share karein.</p>
+        <p>2. Jab bhi wo aapke link se <b>First Repair</b> book karenge (chahe 1–2 mahine baad bhi), aapko bill ka <b>20% Commission</b> UPI se milega (one-time)!</p>
+      </div>
+      <div id="refer-need-phone" class="hidden space-y-2">
+        <p class="text-xs font-semibold text-slate-700">Apna link banane ke liye pehle apna 10-digit Mobile Number register karein:</p>
+        <button onclick="closeReferModal(); openRegModal();" class="w-full bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Enter My Mobile Number →</button>
+      </div>
+      <div id="refer-ready-box" class="space-y-3">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500 mb-1">Your Personal Referral Link:</div>
+          <div id="my-ref-link" class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 text-[11px] font-mono break-all"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copyRefLink()" class="bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Copy Link</button>
+          <button onclick="shareRefWa()" class="bg-[#25D366] text-white text-xs font-bold py-3 rounded-xl">Share WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL HELP MODAL -->
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl fade-in">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <img src="./icon-192.png" class="w-10 h-10 rounded-xl border border-slate-200" alt="FixPro" />
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Install FixPro App</h3>
-            <p class="text-[11px] text-slate-500">Add to your phone Home Screen</p>
-          </div>
+          <div><h3 class="text-sm font-extrabold">Install FixPro App</h3><p class="text-[11px] text-slate-500">Add to phone Home Screen</p></div>
         </div>
         <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
       </div>
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
-        <p><b>Android (Chrome):</b> Upar right side me <b>⋮ (3 dots)</b> dabayein → <b>"Add to Home screen"</b> → <b>Install</b> karein.</p>
-        <p class="border-t border-slate-200 pt-2"><b>iPhone (Safari):</b> Niche <b>Share (⬆️)</b> button dabayein → <b>"Add to Home Screen"</b> chunein.</p>
+        <p><b>Android (Chrome):</b> Upar right me <b>⋮ (3 dots)</b> dabayein → <b>"Add to Home screen"</b> → <b>Install</b> karein.</p>
+        <p class="border-t border-slate-200 pt-2"><b>iPhone (Safari):</b> Niche <b>Share</b> button dabayein → <b>"Add to Home Screen"</b> chunein.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full bg-blue-600 text-white font-bold text-xs py-3 rounded-xl">Got It</button>
     </div>
@@ -74,265 +99,191 @@
     <div class="flex items-center gap-2.5 min-w-0">
       <img src="./icon-192.png" alt="FixPro" class="w-10 h-10 rounded-xl shadow-sm border border-slate-200 object-cover shrink-0" />
       <div class="min-w-0">
-        <div class="font-extrabold text-base tracking-tight leading-none text-slate-900">FixPro</div>
+        <div class="font-extrabold text-base leading-none">FixPro</div>
         <div class="text-[11px] font-medium text-slate-500 mt-0.5 truncate" id="header-location">Vasai-Virar • Mira-Bhayandar • Borivali</div>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="perm-install-btn" onclick="handleInstallClick()" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-sm flex items-center gap-1">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-        Install
-      </button>
-      <button onclick="shareApp()" title="Share App" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
-      </button>
+      <button id="perm-install-btn" onclick="handleInstallClick()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1">⬇ Install</button>
+      <button onclick="openReferModal()" class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full">🎁 20%</button>
     </div>
   </header>
 
   <!-- SCREEN 1: HOME -->
-  <main id="screen-home" class="p-4 space-y-5 fade-in">
-    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-2xl p-5 text-white relative overflow-hidden shadow-md">
-      <div class="relative z-10">
-        <span class="inline-block bg-white/15 backdrop-blur-sm text-[11px] font-semibold px-2.5 py-1 rounded-full uppercase text-blue-200 mb-2">Same-Day Visit • Vasai-Virar to Mumbai</span>
-        <h1 class="text-xl font-bold leading-snug">Home Appliances Repaired Right at Your Doorstep</h1>
-        <p class="text-xs text-slate-300 mt-1.5">Verified technicians • Upfront pricing • 30-day warranty</p>
-      </div>
-      <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-blue-500/20 blur-xl"></div>
+  <main id="screen-home" class="p-4 space-y-5">
+    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-2xl p-5 text-white shadow-md">
+      <span class="inline-block bg-white/15 text-[11px] font-semibold px-2.5 py-1 rounded-full uppercase text-blue-200 mb-2">Same-Day Visit • Vasai-Virar to Mumbai</span>
+      <h1 class="text-xl font-bold leading-snug">Home Appliances Repaired Right at Your Doorstep</h1>
+      <p class="text-xs text-slate-300 mt-1.5">Verified technicians • Upfront pricing • 30-day warranty</p>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-      <div class="flex items-center gap-2 min-w-0">
-        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-        <p class="text-[11px] text-slate-600 font-medium truncate">Serving: <b class="text-slate-800">Virar, Nalasopara, Vasai, Mira Rd, Borivali+</b></p>
-      </div>
+    <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+      <p class="text-[11px] text-slate-600 font-medium truncate">📍 <b class="text-slate-800">Virar, Nalasopara, Vasai, Mira Rd, Borivali+</b></p>
       <button onclick="openRegModal()" id="user-phone-pill" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg shrink-0">Register</button>
     </div>
 
     <div id="active-booking-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer" onclick="switchNav('track')">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs">LIVE</div>
-        <div>
-          <div class="text-xs font-bold text-blue-950" id="banner-title">Active Booking</div>
-          <div class="text-[11px] text-blue-700 font-medium" id="banner-sub">Tap to track status</div>
-        </div>
+        <div><div class="text-xs font-bold text-blue-950" id="banner-title">Active Booking</div><div class="text-[11px] text-blue-700" id="banner-sub">Tap to track</div></div>
       </div>
-      <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-blue-600 font-bold">→</span>
     </div>
 
-    <!-- BOOK REPAIR SECTION -->
     <div>
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-slate-900">Book Appliance Repair</h2>
-        <span class="text-xs font-medium text-slate-500">Transparent Visit Fee</span>
+        <h2 class="text-base font-bold">Book Appliance Repair</h2>
+        <span class="text-xs text-slate-500">Transparent Visit Fee</span>
       </div>
       <div class="grid grid-cols-2 gap-3" id="appliance-grid"></div>
     </div>
 
-    <!-- SECOND-HAND APPLIANCES SECTION -->
-    <div class="pt-3 border-t border-slate-200/80 space-y-3">
+    <div onclick="openReferModal()" class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-4 text-white shadow-md cursor-pointer flex items-center justify-between gap-3">
+      <div>
+        <span class="inline-block bg-black/20 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase mb-1">Refer & Earn</span>
+        <h3 class="text-sm font-extrabold leading-snug">Refer & Get 20% Commission on First Repair!</h3>
+        <p class="text-[11px] text-amber-50 mt-0.5">Apne link se share karein aur UPI se 20% cut payein</p>
+      </div>
+      <span class="bg-white text-orange-600 text-xs font-extrabold px-3 py-2 rounded-xl shrink-0">Share →</span>
+    </div>
+
+    <div class="pt-2 border-t border-slate-200 space-y-3">
       <div class="bg-gradient-to-r from-emerald-900 to-teal-800 rounded-2xl p-4 text-white shadow-sm">
-        <span class="inline-block bg-emerald-400/20 text-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1.5">Tested Second-Hand Stock</span>
+        <span class="inline-block bg-emerald-400/20 text-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase mb-1.5">Tested Second-Hand Stock</span>
         <h2 class="text-lg font-extrabold leading-snug">Kya aap Second-Hand Appliances dhoondh rahe hain?</h2>
         <p class="text-[11px] text-emerald-100 mt-1">FixPro experts se tested • 6 Months tak Warranty • ₹15,000 tak Free Delivery!</p>
       </div>
-
       <div class="grid grid-cols-2 gap-3" id="buy-grid"></div>
-
-      <!-- WANT SOMETHING ELSE TO BUY CARD -->
-      <div onclick="openBuy('other')" class="bg-white border-2 border-dashed border-emerald-400 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-emerald-50/40 active:scale-[0.99] transition shadow-sm">
+      <div onclick="openBuy('other')" class="bg-white border-2 border-dashed border-emerald-400 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer shadow-sm">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">Want Something Else to Buy?</h3>
+          <h3 class="text-sm font-extrabold">Want Something Else to Buy?</h3>
           <p class="text-[11px] text-slate-500 mt-0.5">Dishwasher, Dryer, TV, Freezer ya koi aur item batayein</p>
         </div>
         <span class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">Request →</span>
       </div>
-
       <div class="bg-white border border-slate-200 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center shadow-sm">
-        <div><div class="text-xs font-extrabold text-slate-900">100% Tested</div><div class="text-[10px] text-slate-500">Engineer Checked</div></div>
+        <div><div class="text-xs font-extrabold">100% Tested</div><div class="text-[10px] text-slate-500">Engineer Checked</div></div>
         <div class="border-x border-slate-100"><div class="text-xs font-extrabold text-emerald-600">Warranty</div><div class="text-[10px] text-slate-500">Up to 6 Months</div></div>
         <div><div class="text-xs font-extrabold text-blue-600">Free Delivery</div><div class="text-[10px] text-slate-500">₹15,000 tak</div></div>
       </div>
     </div>
 
-    <!-- SHARE & DOWNLOAD CARD -->
-    <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-      <div>
-        <div class="text-xs font-extrabold text-slate-900">Share or Install FixPro App</div>
-        <div class="text-[11px] text-slate-600 mt-0.5">Repair & certified used appliances</div>
-      </div>
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+      <div><div class="text-xs font-extrabold">Download or Share FixPro</div><div class="text-[11px] text-slate-600">Get 20% cut on 1st referred repair</div></div>
       <div class="flex gap-1.5 shrink-0">
         <button onclick="handleInstallClick()" id="card-install-btn" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl">Download</button>
-        <button onclick="shareApp()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Share</button>
+        <button onclick="openReferModal()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Refer 20%</button>
       </div>
     </div>
   </main>
 
   <!-- SCREEN 2: REPAIR ISSUES -->
-  <section id="screen-issues" class="hidden flex-1 flex-col fade-in">
+  <section id="screen-issues" class="hidden flex-1 flex-col">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
-      <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-      </button>
-      <div class="flex-1">
-        <h2 class="text-base font-bold text-slate-900" id="step1-title">Washing Machine</h2>
-        <p class="text-xs text-slate-500">Step 1 of 2 • Select problem</p>
-      </div>
+      <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 font-bold">←</button>
+      <div class="flex-1"><h2 class="text-base font-bold" id="step1-title">Appliance</h2><p class="text-xs text-slate-500">Step 1 of 2 • Select problem</p></div>
       <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-lg border border-emerald-200" id="step1-price">₹249</span>
     </div>
     <div class="p-4 space-y-4 flex-1">
-      <div>
-        <h3 class="text-sm font-bold text-slate-900 mb-1">What issue are you facing?</h3>
-        <p class="text-xs text-slate-500 mb-3">Select one or more issues so our technician comes prepared.</p>
-        <div id="issues-container" class="space-y-2.5"></div>
-      </div>
-      <div>
-        <label class="block text-sm font-bold text-slate-900 mb-1.5">Additional Details <span class="font-normal text-slate-400">(Optional)</span></label>
-        <textarea id="issue-notes" rows="3" placeholder="e.g., Brand name (LG/Samsung), error code, or noise details..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
-      </div>
-      <div class="bg-slate-100 rounded-xl p-3.5 text-xs text-slate-600">Inspection fee covers technician visit & full diagnosis. Final repair quote will be shared before any work starts.</div>
+      <div id="issues-container" class="space-y-2.5"></div>
+      <textarea id="issue-notes" rows="3" placeholder="Additional details (Brand, error code, etc. - Optional)" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-blue-600"></textarea>
     </div>
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
-      <div>
-        <div class="text-[11px] font-medium text-slate-500">Inspection Charge</div>
-        <div class="text-lg font-extrabold text-slate-900" id="footer-price-1">₹249</div>
-      </div>
-      <button onclick="goToStep2()" class="bg-slate-900 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm">Continue →</button>
+      <div><div class="text-[11px] text-slate-500">Inspection Charge</div><div class="text-lg font-extrabold" id="footer-price-1">₹249</div></div>
+      <button onclick="goToStep2()" class="bg-slate-900 text-white font-bold text-sm px-6 py-3.5 rounded-xl">Continue →</button>
     </div>
   </section>
 
-  <!-- SCREEN 3: REPAIR ADDRESS & SLOT -->
-  <section id="screen-address" class="hidden flex-1 flex-col fade-in">
+  <!-- SCREEN 3: REPAIR ADDRESS -->
+  <section id="screen-address" class="hidden flex-1 flex-col">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
-      <button onclick="backToStep1()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-      </button>
-      <div class="flex-1">
-        <h2 class="text-base font-bold text-slate-900">Area, Address & Slot</h2>
-        <p class="text-xs text-slate-500">Step 2 of 2 • Where should we visit?</p>
-      </div>
+      <button onclick="backToStep1()" class="w-9 h-9 rounded-full bg-slate-100 font-bold">←</button>
+      <div class="flex-1"><h2 class="text-base font-bold">Area, Address & Slot</h2><p class="text-xs text-slate-500">Step 2 of 2</p></div>
     </div>
     <div class="p-4 space-y-4 flex-1">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Your Area</div>
+        <div class="text-xs font-bold uppercase text-slate-400">Select Your Area</div>
         <div class="flex flex-wrap gap-1.5" id="area-chips"></div>
-        <input id="inp-area" type="text" placeholder="Area / East-West Details *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
-        <input id="inp-address" type="text" placeholder="Building / Flat No. & Landmark *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+        <input id="inp-area" type="text" placeholder="Area / East-West Details *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
+        <input id="inp-address" type="text" placeholder="Building / Flat No. & Landmark *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Contact Details</div>
-        <input id="inp-name" type="text" placeholder="Full Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+        <input id="inp-name" type="text" placeholder="Full Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
         <div class="flex">
-          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm font-semibold">+91</span>
-          <input id="inp-phone" type="tel" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-sm font-semibold">+91</span>
+          <input id="inp-phone" type="tel" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Preferred Time Slot</div>
+        <div class="text-xs font-bold uppercase text-slate-400">Preferred Slot</div>
         <div class="grid grid-cols-2 gap-2.5" id="date-selector"></div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1" id="slot-selector"></div>
+        <div class="grid grid-cols-2 gap-2.5" id="slot-selector"></div>
       </div>
     </div>
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
-      <div>
-        <div class="text-[11px] font-medium text-slate-500">Pay After Visit</div>
-        <div class="text-lg font-extrabold text-slate-900" id="footer-price-2">₹249</div>
-      </div>
-      <button id="confirm-btn" onclick="confirmBooking()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm">Confirm Booking</button>
+      <div><div class="text-[11px] text-slate-500">Pay After Visit</div><div class="text-lg font-extrabold" id="footer-price-2">₹249</div></div>
+      <button id="confirm-btn" onclick="confirmBooking()" class="bg-blue-600 text-white font-bold text-sm px-6 py-3.5 rounded-xl">Confirm Booking</button>
     </div>
   </section>
 
-  <!-- SCREEN 4: BUY USED APPLIANCE (STANDARD + CUSTOM) -->
-  <section id="screen-buy" class="hidden flex-1 flex-col fade-in">
+  <!-- SCREEN 4: BUY USED -->
+  <section id="screen-buy" class="hidden flex-1 flex-col">
     <div class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 flex items-center gap-3">
-      <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-      </button>
-      <div class="flex-1">
-        <h2 class="text-base font-bold text-slate-900" id="buy-title">Buy Used Appliance</h2>
-        <p class="text-xs text-slate-500">Rate card & area chunein</p>
-      </div>
+      <button onclick="backToHome()" class="w-9 h-9 rounded-full bg-slate-100 font-bold">←</button>
+      <div class="flex-1"><h2 class="text-base font-bold" id="buy-title">Buy Used</h2><p class="text-xs text-slate-500">Rate card & area chunein</p></div>
       <span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-200" id="buy-warranty-badge">Warranty</span>
     </div>
-
     <div class="p-4 space-y-4 flex-1">
       <div id="buy-hero-card" class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-        <div class="w-full h-48 bg-white flex items-center justify-center p-3">
-          <img id="buy-hero-img" src="" alt="" class="max-h-full max-w-full object-contain" />
-        </div>
-        <div class="p-3.5 flex items-center justify-between bg-emerald-50/70 border-t border-emerald-100">
-          <div>
-            <div class="text-xs font-extrabold text-emerald-950" id="buy-warranty-text">Service Warranty</div>
-            <div class="text-[11px] text-emerald-700">₹15,000 tak ke order par Free Delivery!</div>
-          </div>
-          <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg shrink-0">Verified</span>
+        <div class="w-full h-48 bg-white flex items-center justify-center p-3"><img id="buy-hero-img" src="" alt="" class="max-h-full max-w-full object-contain" /></div>
+        <div class="p-3.5 flex items-center justify-between bg-emerald-50 border-t border-emerald-100">
+          <div><div class="text-xs font-extrabold text-emerald-950" id="buy-warranty-text">Warranty</div><div class="text-[11px] text-emerald-700">₹15,000 tak ke order par Free Delivery!</div></div>
+          <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg">Verified</span>
         </div>
       </div>
-
-      <!-- Custom Item Name Box (Only for "Want Something Else") -->
-      <div id="buy-custom-item-box" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kaunsa Appliance Kharidna Hai? *</div>
-        <input id="buy-custom-item" type="text" placeholder="e.g., Dishwasher, Clothes Dryer, Deep Freezer, TV..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-emerald-600">
+      <div id="buy-custom-item-box" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+        <div class="text-xs font-bold uppercase text-slate-400">Kaunsa Appliance Kharidna Hai? *</div>
+        <input id="buy-custom-item" type="text" placeholder="e.g., Dishwasher, Dryer, Deep Freezer, TV..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600">
       </div>
-
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400" id="buy-budget-heading">1. Kitne Rupees Ka Chahiye? *</div>
+        <div class="text-xs font-bold uppercase text-slate-400" id="buy-budget-heading">1. Kitne Rupees Ka Chahiye? *</div>
         <div id="buy-rates-container" class="space-y-2"></div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1" id="buy-budget-label">Ya Apna Budget Likhein (Optional)</label>
-          <input id="buy-custom-budget" type="text" placeholder="e.g., Around ₹5,000 or 5 Star model" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
-        </div>
+        <input id="buy-custom-budget" type="text" placeholder="Ya Apna Budget Likhein (e.g. ₹5,000)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
       </div>
-
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Kis Area Me Chahiye? *</div>
+        <div class="text-xs font-bold uppercase text-slate-400">2. Kis Area Me Chahiye? *</div>
         <div class="flex flex-wrap gap-1.5" id="buy-area-chips"></div>
-        <input id="buy-area" type="text" placeholder="Area / East-West (e.g. Vasai West, Mira Road)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
-        <input id="buy-name" type="text" placeholder="Your Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+        <input id="buy-area" type="text" placeholder="Area / East-West *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
+        <input id="buy-name" type="text" placeholder="Your Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
         <div class="flex">
-          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm font-semibold">+91</span>
-          <input id="buy-phone" type="tel" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-blue-600">
+          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-sm font-semibold">+91</span>
+          <input id="buy-phone" type="tel" maxlength="10" placeholder="10-digit mobile number *" class="w-full bg-slate-50 border border-slate-200 rounded-r-xl px-3.5 py-2.5 text-sm outline-none focus:border-blue-600">
         </div>
       </div>
     </div>
-
     <div class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 p-4 flex items-center justify-between z-40">
-      <div>
-        <div class="text-[11px] font-medium text-emerald-700">₹15,000 tak Free Delivery</div>
-        <div class="text-sm font-extrabold text-slate-900" id="buy-footer-price">Select option</div>
-      </div>
-      <button id="buy-confirm-btn" onclick="confirmBuy()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3.5 rounded-xl shadow-sm">Request Photos & Price</button>
+      <div><div class="text-[11px] text-emerald-700 font-medium">₹15,000 tak Free Delivery</div><div class="text-sm font-extrabold" id="buy-footer-price">Select option</div></div>
+      <button id="buy-confirm-btn" onclick="confirmBuy()" class="bg-emerald-600 text-white font-bold text-sm px-5 py-3.5 rounded-xl">Request Photos & Price</button>
     </div>
   </section>
 
   <!-- SCREEN 5: TRACK -->
-  <section id="screen-track" class="hidden p-4 space-y-4 fade-in">
-    <div>
-      <h2 class="text-lg font-extrabold text-slate-900">Track Requests</h2>
-      <p class="text-xs text-slate-500">Live updates & direct WhatsApp support</p>
-    </div>
+  <section id="screen-track" class="hidden p-4 space-y-4">
+    <div><h2 class="text-lg font-extrabold">Track Requests</h2><p class="text-xs text-slate-500">Live updates & direct WhatsApp support</p></div>
     <div class="bg-white border border-slate-200 rounded-2xl p-2.5 flex gap-2 shadow-sm">
-      <input id="lookup-id" type="text" placeholder="Enter ID (e.g. FP-4821 or BUY-1042)" class="flex-1 text-xs px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-200 uppercase focus:outline-none focus:border-blue-600">
+      <input id="lookup-id" type="text" placeholder="Enter ID (e.g. FP-4821 or BUY-1042)" class="flex-1 text-xs px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-200 uppercase outline-none">
       <button onclick="lookupBooking()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">Find</button>
     </div>
     <div id="track-list" class="space-y-4"></div>
   </section>
 
-  <!-- FLOATING WHATSAPP CHAT BUTTON -->
-  <a id="wa-float" href="https://wa.me/918081385059?text=Hi%20FixPro%2C%20I%20need%20help%20with%20appliance%20repair%20or%20used%20appliances." target="_blank" class="fixed bottom-20 right-4 z-30 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 transition active:scale-95">
-    <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.922 1.922 1.219 2.203 1.359.281.141.453.125.625-.078.172-.203.719-.844.906-1.125.188-.281.375-.234.625-.141.25.094 1.609.766 1.891.906.281.141.469.203.531.313.063.109.063.641-.188 1.344z"/></svg>
-    <span class="text-xs font-bold">WhatsApp</span>
-  </a>
+  <!-- FLOATING WHATSAPP -->
+  <a id="wa-float" href="https://wa.me/918081385059?text=Hi%20FixPro%2C%20I%20need%20help." target="_blank" class="fixed bottom-20 right-4 z-30 bg-[#25D366] text-white px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 font-bold text-xs">💬 WhatsApp</a>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 px-4 py-2 flex justify-around items-center z-30">
-    <button onclick="switchNav('home')" id="nav-home" class="flex-1 flex flex-col items-center py-1 text-slate-900">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
-      <span class="text-[11px] font-bold">Services</span>
-    </button>
-    <button onclick="switchNav('track')" id="nav-track" class="flex-1 flex flex-col items-center py-1 text-slate-400">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-      <span class="text-[11px] font-semibold">Track Status</span>
-    </button>
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 px-4 py-2 flex justify-around z-30">
+    <button onclick="switchNav('home')" id="nav-home" class="flex-1 flex flex-col items-center py-1 text-slate-900 text-[11px] font-bold">🏠<span>Services</span></button>
+    <button onclick="switchNav('track')" id="nav-track" class="flex-1 flex flex-col items-center py-1 text-slate-400 text-[11px] font-semibold">📍<span>Track Status</span></button>
   </nav>
 
 </div>
@@ -341,504 +292,259 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const OWNER_WA = "918081385059";
-  const FORMSPREE_URL = "https://formspree.io/f/mkjbnzgq";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
-    authDomain: "fixpro-99cbe.firebaseapp.com",
-    projectId: "fixpro-99cbe",
-    storageBucket: "fixpro-99cbe.firebasestorage.app",
-    messagingSenderId: "1031988314537",
-    appId: "1:1031988314537:web:7a4e265042b565cf78c4b8"
-  };
-
-  const db = getFirestore(initializeApp(firebaseConfig));
+  const OWNER_WA = "918081385059", FORMSPREE_URL = "https://formspree.io/f/mkjbnzgq", BASE_URL = "https://shaikhy958-create.github.io/Fixpro/";
+  const db = getFirestore(initializeApp({
+    apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc", authDomain: "fixpro-99cbe.firebaseapp.com",
+    projectId: "fixpro-99cbe", storageBucket: "fixpro-99cbe.firebasestorage.app",
+    messagingSenderId: "1031988314537", appId: "1:1031988314537:web:7a4e265042b565cf78c4b8"
+  }));
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
-  // --- PERMANENT INSTALL LOGIC ---
+  const urlRef = (new URLSearchParams(window.location.search).get("ref") || "").replace(/[^a-zA-Z0-9]/g, "");
+  if (urlRef && !localStorage.getItem("fixpro_ref")) localStorage.setItem("fixpro_ref", urlRef);
+  let savedRef = localStorage.getItem("fixpro_ref") || "";
+
   let deferredPrompt = null;
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (isStandalone) {
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
     document.getElementById("perm-install-btn").classList.add("hidden");
     document.getElementById("card-install-btn").classList.add("hidden");
   }
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-  });
-
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
   window.handleInstallClick = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("perm-install-btn").classList.add("hidden");
-        document.getElementById("card-install-btn").classList.add("hidden");
-      }
-      deferredPrompt = null;
-    } else {
-      document.getElementById("install-modal").classList.remove("hidden");
-    }
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+    else document.getElementById("install-modal").classList.remove("hidden");
   };
   window.closeInstallModal = () => document.getElementById("install-modal").classList.add("hidden");
 
-  // --- PHONE REGISTRATION (NO OTP, VALIDATION) ---
-  function isValidIndianPhone(p) {
-    return /^[6-9]\d{9}$/.test(p) && !/^(\d)\1{9}$/.test(p);
-  }
+  function isValidPhone(p) { return /^[6-9]\d{9}$/.test(p) && !/^(\d)\1{9}$/.test(p); }
+  let savedPhone = localStorage.getItem("fixpro_user_phone") || "", savedName = localStorage.getItem("fixpro_user_name") || "";
 
-  let savedPhone = localStorage.getItem("fixpro_user_phone") || "";
-  let savedName = localStorage.getItem("fixpro_user_name") || "";
-
-  function applyUserPhoneUI() {
-    const pill = document.getElementById("user-phone-pill");
+  function applyUserUI() {
     if (savedPhone) {
-      pill.innerText = `+91 ${savedPhone}`;
+      document.getElementById("user-phone-pill").innerText = `+91 ${savedPhone}`;
       document.getElementById("inp-phone").value = savedPhone;
       document.getElementById("buy-phone").value = savedPhone;
     }
-    if (savedName) {
-      document.getElementById("inp-name").value = savedName;
-      document.getElementById("buy-name").value = savedName;
-    }
+    if (savedName) { document.getElementById("inp-name").value = savedName; document.getElementById("buy-name").value = savedName; }
   }
-
   window.openRegModal = () => {
-    document.getElementById("reg-phone").value = savedPhone;
-    document.getElementById("reg-name").value = savedName;
-    document.getElementById("reg-err").classList.add("hidden");
+    document.getElementById("reg-phone").value = savedPhone; document.getElementById("reg-name").value = savedName;
+    document.getElementById("reg-ref").value = savedRef; document.getElementById("reg-err").classList.add("hidden");
     document.getElementById("reg-modal").classList.remove("hidden");
   };
-
   window.registerPhone = async () => {
-    const phone = document.getElementById("reg-phone").value.trim();
-    const name = document.getElementById("reg-name").value.trim();
-    const errEl = document.getElementById("reg-err");
+    const phone = document.getElementById("reg-phone").value.trim(), name = document.getElementById("reg-name").value.trim();
+    const refIn = document.getElementById("reg-ref").value.trim().replace(/[^a-zA-Z0-9]/g, ""), errEl = document.getElementById("reg-err");
+    if (!isValidPhone(phone)) { errEl.innerText = "Sahi 10-digit Indian mobile number daalein (6,7,8,9 se shuru)."; errEl.classList.remove("hidden"); return; }
+    savedPhone = phone; savedName = name;
+    if (refIn && refIn !== phone) { savedRef = refIn; localStorage.setItem("fixpro_ref", refIn); }
+    localStorage.setItem("fixpro_user_phone", phone); localStorage.setItem("fixpro_user_name", name);
+    applyUserUI(); document.getElementById("reg-modal").classList.add("hidden"); subscribeMyBookings();
+    try { await addDoc(collection(db, "customers"), { phone, name, referredBy: savedRef !== phone ? savedRef : "", createdAt: Date.now() }); } catch (e) {}
+  };
+  if (!savedPhone) document.getElementById("reg-modal").classList.remove("hidden"); else applyUserUI();
 
-    if (!isValidIndianPhone(phone)) {
-      errEl.innerText = "Kripya sahi 10-digit Indian mobile number daalein (6, 7, 8 ya 9 se shuru).";
-      errEl.classList.remove("hidden");
-      return;
-    }
-
-    savedPhone = phone;
-    savedName = name;
-    localStorage.setItem("fixpro_user_phone", phone);
-    localStorage.setItem("fixpro_user_name", name);
-    applyUserPhoneUI();
-    document.getElementById("reg-modal").classList.add("hidden");
-    subscribeMyBookings();
-
-    try {
-      await addDoc(collection(db, "customers"), { phone, name, createdAt: Date.now() });
-    } catch (e) {}
+  window.openReferModal = () => {
+    document.getElementById("refer-modal").classList.remove("hidden");
+    if (!savedPhone) { document.getElementById("refer-need-phone").classList.remove("hidden"); document.getElementById("refer-ready-box").classList.add("hidden"); }
+    else { document.getElementById("refer-need-phone").classList.add("hidden"); document.getElementById("refer-ready-box").classList.remove("hidden"); document.getElementById("my-ref-link").innerText = `${BASE_URL}?ref=${savedPhone}`; }
+  };
+  window.closeReferModal = () => document.getElementById("refer-modal").classList.add("hidden");
+  window.copyRefLink = async () => { try { await navigator.clipboard.writeText(`${BASE_URL}?ref=${savedPhone}`); alert("Referral link copied! Share karein aur 20% payein."); } catch (e) {} };
+  window.shareRefWa = () => {
+    const msg = `Washing Machine, AC, Fridge ya Microwave repair ke liye FixPro best hai! Mere link se book karo:\n${BASE_URL}?ref=${savedPhone}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
-  if (!savedPhone) {
-    document.getElementById("reg-modal").classList.remove("hidden");
-  } else {
-    applyUserPhoneUI();
-  }
-
-  // --- DATA ---
   const serviceAreas = ["Vasai", "Virar", "Nalasopara", "Naigaon", "Bhayandar", "Mira Road", "Dahisar", "Borivali", "Kandivali", "Malad", "Other Area"];
-
   const appliances = [
-    { id: "washing", name: "Washing Machine", sub: "Front & Top Load", price: 249, bg: "bg-blue-50 text-blue-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="8" cy="4.5" r=".7" fill="currentColor"/><circle cx="11" cy="4.5" r=".7" fill="currentColor"/><circle cx="12" cy="14" r="4"/><path d="M10 14a2 2 0 004 0"/></svg>`, problems: ["Not draining water", "Drum not spinning", "Excessive vibration or noise", "Power / Display not turning on", "Water leakage from bottom"] },
-    { id: "ac", name: "Air Conditioner", sub: "Split & Window AC", price: 299, bg: "bg-cyan-50 text-cyan-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="8" rx="2"/><path d="M6 13v-2h12v2"/><path d="M7 17c0 1.5-1.5 2-1.5 3.5M12 17c0 1.5-1.5 2-1.5 3.5M17 17c0 1.5-1.5 2-1.5 3.5"/></svg>`, problems: ["Low or no cooling", "Water dripping indoors", "Gas refill / Leakage check", "Deep jet cleaning service", "Not turning on / Error code"] },
-    { id: "fridge", name: "Refrigerator", sub: "Single & Double Door", price: 249, bg: "bg-indigo-50 text-indigo-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M9 5v2M9 12v4"/></svg>`, problems: ["Not cooling properly", "Excessive frost / ice buildup", "Compressor making loud noise", "Water leaking inside or outside", "Door seal or light issue"] },
-    { id: "dishwasher", name: "Dishwasher", sub: "All Brands & Models", price: 299, bg: "bg-violet-50 text-violet-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h2M15 5.5h2"/><circle cx="12" cy="14.5" r="3.5"/></svg>`, problems: ["Dishes not cleaning properly", "Water not draining out", "Machine not starting", "Door leaking water", "Heating / Drying error"] },
-    { id: "microwave", name: "Microwave", sub: "Solo, Grill & Convection", price: 199, bg: "bg-amber-50 text-amber-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><circle cx="18.5" cy="9.5" r="1" fill="currentColor"/><path d="M18.5 13v2.5"/></svg>`, problems: ["Food not heating", "Turntable plate not rotating", "Sparking or burning smell", "Touchpad / Buttons not working", "Power supply issue"] },
-    { id: "dryer", name: "Clothes Dryer", sub: "Vented & Condenser", price: 249, bg: "bg-rose-50 text-rose-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4"/><path d="M12 12c1 1 1 3 0 4"/></svg>`, problems: ["Clothes not drying completely", "No hot air blowing", "Drum not rotating", "Overheating or auto-cutoff", "Machine not starting"] }
+    { id: "washing", name: "Washing Machine", sub: "Front & Top Load", price: 249, bg: "bg-blue-50 text-blue-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4"/></svg>`, problems: ["Not draining water", "Drum not spinning", "Excessive vibration or noise", "Power / Display not turning on", "Water leakage"] },
+    { id: "ac", name: "Air Conditioner", sub: "Split & Window AC", price: 299, bg: "bg-cyan-50 text-cyan-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="8" rx="2"/><path d="M7 17v3M12 17v3M17 17v3"/></svg>`, problems: ["Low or no cooling", "Water dripping indoors", "Gas refill / Leakage check", "Deep jet cleaning service", "Not turning on / Error code"] },
+    { id: "fridge", name: "Refrigerator", sub: "Single & Double Door", price: 249, bg: "bg-indigo-50 text-indigo-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M9 5v2M9 12v4"/></svg>`, problems: ["Not cooling properly", "Excessive ice buildup", "Compressor noise", "Water leaking", "Door seal / light issue"] },
+    { id: "dishwasher", name: "Dishwasher", sub: "All Brands & Models", price: 299, bg: "bg-violet-50 text-violet-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><circle cx="12" cy="14.5" r="3.5"/></svg>`, problems: ["Dishes not cleaning", "Water not draining", "Not starting", "Door leaking", "Heating / Drying error"] },
+    { id: "microwave", name: "Microwave", sub: "Solo, Grill & Convection", price: 199, bg: "bg-amber-50 text-amber-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/></svg>`, problems: ["Food not heating", "Plate not rotating", "Sparking / burning smell", "Buttons not working", "Power issue"] },
+    { id: "dryer", name: "Clothes Dryer", sub: "Vented & Condenser", price: 249, bg: "bg-rose-50 text-rose-600", svg: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4"/></svg>`, problems: ["Clothes not drying", "No hot air", "Drum not rotating", "Overheating", "Not starting"] }
   ];
-
   const usedAppliances = [
-    {
-      id: "fridge", name: "Refrigerator", warranty: "6 Months Warranty", startPrice: "₹4,500",
-      img: "./buy-fridge.jpg", altImg: "./buy-fridge.png",
-      fallback: "https://images.unsplash.com/photo-1604219008548-b371756d4103?auto=format&fit=crop&w=800&q=80",
-      rates: [
-        { label: "Single Door (165L–185L)", price: "4,500 - 6,000" },
-        { label: "Single Door (190L–215L)", price: "6,000 - 8,000" },
-        { label: "Double Door Frost-Free", price: "8,500 - 12,500" }
-      ]
-    },
-    {
-      id: "washing", name: "Washing Machine", warranty: "1 Month Warranty", startPrice: "₹3,500",
-      img: "./buy-washing.jpg", altImg: "./buy-washing.png",
-      fallback: "https://images.unsplash.com/photo-1587785580224-ff32e30978de?auto=format&fit=crop&w=800&q=80",
-      rates: [
-        { label: "Semi-Automatic (6.5–7.5 kg)", price: "3,500 - 5,500" },
-        { label: "Top Load Fully Automatic", price: "6,500 - 9,500" },
-        { label: "Front Load Fully Automatic", price: "9,500 - 14,000" }
-      ]
-    },
-    {
-      id: "microwave", name: "Microwave Oven", warranty: "6 Months Warranty", startPrice: "₹2,200",
-      img: "./buy-microwave.jpg", altImg: "./buy-microwave.png",
-      fallback: "https://images.unsplash.com/photo-1655354440512-d98e9053d709?auto=format&fit=crop&w=800&q=80",
-      rates: [
-        { label: "Solo Microwave (20L)", price: "2,200 - 3,200" },
-        { label: "Grill / Convection (20L–28L)", price: "3,500 - 5,500" }
-      ]
-    },
-    {
-      id: "ac", name: "Air Conditioner", warranty: "1 Month Warranty", startPrice: "₹9,500",
-      img: "./buy-ac.jpg", altImg: "./buy-ac.png",
-      fallback: "https://images.unsplash.com/photo-1766788466565-768128d89ce4?auto=format&fit=crop&w=800&q=80",
-      rates: [
-        { label: "Window AC (1.0 – 1.5 Ton)", price: "9,500 - 13,500" },
-        { label: "Split AC (1.0 – 1.5 Ton)", price: "13,500 - 19,500" }
-      ]
-    }
+    { id: "fridge", name: "Refrigerator", warranty: "6 Months Warranty", startPrice: "₹4,500", img: "./buy-fridge.jpg", altImg: "./buy-fridge.png", fallback: "https://images.unsplash.com/photo-1604219008548-b371756d4103?auto=format&fit=crop&w=800&q=80", rates: [{ label: "Single Door (165L–185L)", price: "4,500 - 6,000" }, { label: "Single Door (190L–215L)", price: "6,000 - 8,000" }, { label: "Double Door Frost-Free", price: "8,500 - 12,500" }] },
+    { id: "washing", name: "Washing Machine", warranty: "1 Month Warranty", startPrice: "₹3,500", img: "./buy-washing.jpg", altImg: "./buy-washing.png", fallback: "https://images.unsplash.com/photo-1587785580224-ff32e30978de?auto=format&fit=crop&w=800&q=80", rates: [{ label: "Semi-Automatic (6.5–7.5 kg)", price: "3,500 - 5,500" }, { label: "Top Load Automatic", price: "6,500 - 9,500" }, { label: "Front Load Automatic", price: "9,500 - 14,000" }] },
+    { id: "microwave", name: "Microwave Oven", warranty: "6 Months Warranty", startPrice: "₹2,200", img: "./buy-microwave.jpg", altImg: "./buy-microwave.png", fallback: "https://images.unsplash.com/photo-1655354440512-d98e9053d709?auto=format&fit=crop&w=800&q=80", rates: [{ label: "Solo Microwave (20L)", price: "2,200 - 3,200" }, { label: "Grill / Convection", price: "3,500 - 5,500" }] },
+    { id: "ac", name: "Air Conditioner", warranty: "1 Month Warranty", startPrice: "₹9,500", img: "./buy-ac.jpg", altImg: "./buy-ac.png", fallback: "https://images.unsplash.com/photo-1766788466565-768128d89ce4?auto=format&fit=crop&w=800&q=80", rates: [{ label: "Window AC (1.0–1.5 Ton)", price: "9,500 - 13,500" }, { label: "Split AC (1.0–1.5 Ton)", price: "13,500 - 19,500" }] }
   ];
+  const statusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
 
-  const statusSteps = [
-    { label: "Booking Confirmed", desc: "Request received & verified" },
-    { label: "Technician Assigned", desc: "Expert assigned to your area" },
-    { label: "On the Way", desc: "Technician is heading to your address" },
-    { label: "Work in Progress", desc: "Inspection & repair underway" },
-    { label: "Completed", desc: "Service finished with warranty" }
-  ];
-
-  let activeAppliance = null, selectedIssues = [], selectedAreaChip = "", selectedDate = "Today", selectedSlot = "12 PM - 3 PM";
-  let activeBuyApp = null, selectedBuyRate = null, selectedBuyAreaChip = "";
-  let myCodes = JSON.parse(localStorage.getItem("fixpro_my_codes") || "[]");
-  let liveBookings = [], unsubTrack = null;
+  let activeApp = null, selectedIssues = [], areaChip = "", selDate = "Today", selSlot = "12 PM - 3 PM";
+  let activeBuy = null, selBuyRate = null, buyChip = "", myCodes = JSON.parse(localStorage.getItem("fixpro_my_codes") || "[]"), liveBookings = [], unsub = null;
 
   window.handleBuyImgErr = (el, alt, fb) => {
-    if (!el.dataset.step) { el.dataset.step = "1"; el.src = alt; }
-    else if (el.dataset.step === "1") { el.dataset.step = "2"; el.src = fb; }
-  };
-
-  window.shareApp = async () => {
-    const shareData = { title: "FixPro Appliance Repair", text: "Need Washing Machine, AC, Fridge repair or tested second-hand appliances? Visit FixPro:", url: window.location.origin + window.location.pathname };
-    if (navigator.share) { try { await navigator.share(shareData); return; } catch (e) {} }
-    try { await navigator.clipboard.writeText(shareData.url); alert("App link copied! Share it on WhatsApp."); }
-    catch (e) { window.open(`https://wa.me/?text=${encodeURIComponent(shareData.text + " " + shareData.url)}`, "_blank"); }
+    if (!el.dataset.s) { el.dataset.s = "1"; el.src = alt; } else if (el.dataset.s === "1") { el.dataset.s = "2"; el.src = fb; }
   };
 
   function subscribeMyBookings() {
-    if (unsubTrack) unsubTrack();
-    let q = null;
-    if (myCodes.length > 0) q = query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10)));
-    else if (savedPhone) q = query(collection(db, "bookings"), where("phone", "==", savedPhone));
-    else { liveBookings = []; updateBanner(); renderTrack(); return; }
-
-    unsubTrack = onSnapshot(q, (snap) => {
+    if (unsub) unsub();
+    let q = myCodes.length ? query(collection(db, "bookings"), where("bookingCode", "in", myCodes.slice(0, 10))) : (savedPhone ? query(collection(db, "bookings"), where("phone", "==", savedPhone)) : null);
+    if (!q) { liveBookings = []; updateBanner(); renderTrack(); return; }
+    unsub = onSnapshot(q, (snap) => {
       liveBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
       updateBanner(); renderTrack();
     });
   }
 
   function updateBanner() {
-    const banner = document.getElementById("active-booking-banner");
-    const activeB = liveBookings.find(b => b.statusIndex < 4);
-    if (activeB) {
-      banner.classList.remove("hidden");
-      document.getElementById("banner-title").innerText = `${activeB.appliance} • ${activeB.bookingCode}`;
-      document.getElementById("banner-sub").innerText = `Status: ${statusSteps[activeB.statusIndex].label}`;
-    } else banner.classList.add("hidden");
+    const b = document.getElementById("active-booking-banner"), act = liveBookings.find(x => x.statusIndex < 4);
+    if (act) { b.classList.remove("hidden"); document.getElementById("banner-title").innerText = `${act.appliance} • ${act.bookingCode}`; document.getElementById("banner-sub").innerText = `Status: ${statusSteps[act.statusIndex]}`; }
+    else b.classList.add("hidden");
   }
 
   function renderHome() {
-    document.getElementById("appliance-grid").innerHTML = appliances.map(app => `
-      <div onclick="openAppliance('${app.id}')" class="bg-white border border-slate-200/90 rounded-2xl p-3.5 cursor-pointer hover:border-blue-500 active:scale-[0.98] transition-all flex flex-col justify-between shadow-sm">
-        <div>
-          <div class="w-12 h-12 rounded-xl ${app.bg} flex items-center justify-center mb-3">${app.svg}</div>
-          <h3 class="text-sm font-bold text-slate-900 leading-tight">${app.name}</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">${app.sub}</p>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-900">₹${app.price} <span class="font-medium text-slate-400 text-[10px]">visit</span></span>
-          <span class="text-[11px] font-bold text-blue-600">Book →</span>
-        </div>
-      </div>
-    `).join("");
-
-    document.getElementById("buy-grid").innerHTML = usedAppliances.map(item => `
-      <div onclick="openBuy('${item.id}')" class="bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer hover:border-emerald-500 active:scale-[0.98] transition-all shadow-sm flex flex-col justify-between">
+    document.getElementById("appliance-grid").innerHTML = appliances.map(a => `
+      <div onclick="openAppliance('${a.id}')" class="bg-white border border-slate-200 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between shadow-sm">
+        <div><div class="w-12 h-12 rounded-xl ${a.bg} flex items-center justify-center mb-3">${a.svg}</div><h3 class="text-sm font-bold leading-tight">${a.name}</h3><p class="text-[11px] text-slate-500 mt-0.5">${a.sub}</p></div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between"><span class="text-xs font-extrabold">₹${a.price} <span class="font-medium text-slate-400 text-[10px]">visit</span></span><span class="text-[11px] font-bold text-blue-600">Book →</span></div>
+      </div>`).join("");
+    document.getElementById("buy-grid").innerHTML = usedAppliances.map(u => `
+      <div onclick="openBuy('${u.id}')" class="bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer shadow-sm flex flex-col justify-between">
         <div class="relative h-36 bg-white border-b border-slate-100 flex items-center justify-center p-2">
-          <img src="${item.img}" alt="${item.name}" onerror="handleBuyImgErr(this, '${item.altImg}', '${item.fallback}')" class="max-h-full max-w-full object-contain" loading="lazy" />
-          <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow">${item.warranty}</span>
+          <img src="${u.img}" alt="${u.name}" onerror="handleBuyImgErr(this,'${u.altImg}','${u.fallback}')" class="max-h-full max-w-full object-contain" loading="lazy" />
+          <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">${u.warranty}</span>
         </div>
-        <div class="p-3">
-          <h3 class="text-sm font-bold text-slate-900 leading-tight">${item.name}</h3>
-          <div class="mt-1.5 flex items-center justify-between">
-            <span class="text-xs font-extrabold text-emerald-700">From ${item.startPrice}</span>
-            <span class="text-[11px] font-bold text-slate-900">Rates →</span>
-          </div>
-        </div>
-      </div>
-    `).join("");
+        <div class="p-3"><h3 class="text-sm font-bold">${u.name}</h3><div class="mt-1.5 flex items-center justify-between"><span class="text-xs font-extrabold text-emerald-700">From ${u.startPrice}</span><span class="text-[11px] font-bold">Rates →</span></div></div>
+      </div>`).join("");
   }
 
   window.openAppliance = (id) => {
-    activeAppliance = appliances.find(a => a.id === id);
-    selectedIssues = [];
-    document.getElementById("issue-notes").value = "";
-    document.getElementById("step1-title").innerText = activeAppliance.name;
-    document.getElementById("step1-price").innerText = `₹${activeAppliance.price} Visit`;
-    document.getElementById("footer-price-1").innerText = `₹${activeAppliance.price}`;
-    document.getElementById("footer-price-2").innerText = `₹${activeAppliance.price}`;
-    renderIssues();
-    showOnlyScreen("screen-issues", false);
+    activeApp = appliances.find(a => a.id === id); selectedIssues = []; document.getElementById("issue-notes").value = "";
+    document.getElementById("step1-title").innerText = activeApp.name; document.getElementById("step1-price").innerText = `₹${activeApp.price} Visit`;
+    document.getElementById("footer-price-1").innerText = `₹${activeApp.price}`; document.getElementById("footer-price-2").innerText = `₹${activeApp.price}`;
+    renderIssues(); showOnly("screen-issues", false);
   };
-
   function renderIssues() {
-    document.getElementById("issues-container").innerHTML = activeAppliance.problems.map(prob => {
-      const isSel = selectedIssues.includes(prob);
-      return `
-        <div onclick="toggleIssue('${prob.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl border ${isSel ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between cursor-pointer">
-          <span class="text-sm font-semibold ${isSel ? 'text-blue-950' : 'text-slate-700'}">${prob}</span>
-          <div class="w-5 h-5 rounded-full border flex items-center justify-center ${isSel ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}">
-            ${isSel ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
-          </div>
-        </div>`;
+    document.getElementById("issues-container").innerHTML = activeApp.problems.map(p => {
+      const s = selectedIssues.includes(p);
+      return `<div onclick="toggleIssue('${p.replace(/'/g,"\\'")}')" class="p-3.5 rounded-xl border ${s?'border-blue-600 bg-blue-50':'border-slate-200 bg-white'} flex items-center justify-between cursor-pointer"><span class="text-sm font-semibold">${p}</span><div class="w-5 h-5 rounded-full border flex items-center justify-center ${s?'bg-blue-600 border-blue-600 text-white':'border-slate-300'}">${s?'✓':''}</div></div>`;
     }).join("");
   }
-
   window.toggleIssue = (p) => { selectedIssues = selectedIssues.includes(p) ? selectedIssues.filter(i => i !== p) : [...selectedIssues, p]; renderIssues(); };
   window.goToStep2 = () => {
-    if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) return alert("Please select at least one issue or describe the problem.");
-    renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip"); renderSlots(); showOnlyScreen("screen-address", false);
+    if (!selectedIssues.length && !document.getElementById("issue-notes").value.trim()) return alert("Select at least one issue.");
+    renderChips("area-chips", areaChip, "selectAreaChip"); renderSlots(); showOnly("screen-address", false);
   };
-
-  function renderAreaChips(elId, activeChip, fnName) {
-    document.getElementById(elId).innerHTML = serviceAreas.map(area => `
-      <button type="button" onclick="${fnName}('${area}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${activeChip === area ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${area}</button>
-    `).join("");
+  function renderChips(elId, act, fn) {
+    document.getElementById(elId).innerHTML = serviceAreas.map(a => `<button type="button" onclick="${fn}('${a}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${act===a?'bg-blue-600 text-white border-blue-600':'bg-slate-50 text-slate-700 border-slate-200'}">${a}</button>`).join("");
   }
-
-  window.selectAreaChip = (area) => {
-    selectedAreaChip = area;
-    const inp = document.getElementById("inp-area");
-    inp.value = area === "Other Area" ? "" : area + " "; inp.focus();
-    renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip");
-  };
-
-  window.setDate = (d) => { selectedDate = d; renderSlots(); };
-  window.setSlot = (s) => { selectedSlot = s; renderSlots(); };
+  window.selectAreaChip = (a) => { areaChip = a; const i = document.getElementById("inp-area"); i.value = a === "Other Area" ? "" : a + " "; i.focus(); renderChips("area-chips", areaChip, "selectAreaChip"); };
+  window.setDate = (d) => { selDate = d; renderSlots(); }; window.setSlot = (s) => { selSlot = s; renderSlots(); };
   function renderSlots() {
-    document.getElementById("date-selector").innerHTML = ["Today", "Tomorrow"].map(d => `<button onclick="setDate('${d}')" class="py-2.5 rounded-xl text-xs font-bold border ${selectedDate === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">${d}</button>`).join("");
-    document.getElementById("slot-selector").innerHTML = ["10 AM - 12 PM", "12 PM - 3 PM", "3 PM - 6 PM", "6 PM - 8 PM"].map(s => `<button onclick="setSlot('${s}')" class="py-2.5 rounded-xl text-xs font-semibold border ${selectedSlot === s ? 'bg-blue-50 text-blue-700 border-blue-600 font-bold' : 'bg-white text-slate-600 border-slate-200'}">${s}</button>`).join("");
+    document.getElementById("date-selector").innerHTML = ["Today", "Tomorrow"].map(d => `<button onclick="setDate('${d}')" class="py-2.5 rounded-xl text-xs font-bold border ${selDate===d?'bg-slate-900 text-white':'bg-slate-50 border-slate-200'}">${d}</button>`).join("");
+    document.getElementById("slot-selector").innerHTML = ["10 AM - 12 PM", "12 PM - 3 PM", "3 PM - 6 PM", "6 PM - 8 PM"].map(s => `<button onclick="setSlot('${s}')" class="py-2.5 rounded-xl text-xs font-semibold border ${selSlot===s?'bg-blue-50 text-blue-700 border-blue-600 font-bold':'bg-white border-slate-200'}">${s}</button>`).join("");
   }
 
-  async function sendEmailAlert(payload) {
-    try {
-      await fetch(FORMSPREE_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload)
-      });
-    } catch (e) {}
-  }
+  async function sendMail(payload) { try { await fetch(FORMSPREE_URL, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {} }
 
   window.confirmBooking = async () => {
     const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = document.getElementById("inp-phone").value.trim(), notes = document.getElementById("issue-notes").value.trim();
-    if (!area || !address || !name || !isValidIndianPhone(phone)) return alert("Please fill Area, Address, Name, and a valid 10-digit Mobile Number.");
-    const btn = document.getElementById("confirm-btn");
-    btn.disabled = true; btn.innerText = "Booking...";
+    if (!area || !address || !name || !isValidPhone(phone)) return alert("Fill Area, Address, Name & valid 10-digit Mobile Number.");
+    const btn = document.getElementById("confirm-btn"); btn.disabled = true; btn.innerText = "Booking...";
+    const refBy = (savedRef && savedRef !== phone) ? savedRef : "";
     try {
       const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
-      await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeAppliance.name, charge: activeAppliance.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selectedDate}, ${selectedSlot}`, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
-      await sendEmailAlert({
-        _subject: `New FixPro Repair: ${bookingCode} (${activeAppliance.name} - ${area})`,
-        Booking_ID: bookingCode, Appliance: activeAppliance.name, Inspection_Fee: "Rs." + activeAppliance.price,
-        Issues: (selectedIssues.join(", ") || "See note") + (notes ? " | Note: " + notes : ""),
-        Customer_Name: name, Mobile: "+91 " + phone, Area: area, Address: address, Time_Slot: `${selectedDate}, ${selectedSlot}`,
-        Owner_Panel: "https://shaikhy958-create.github.io/Fixpro/admin.html"
-      });
-      saveCodeAndTrack(bookingCode, area);
-      document.getElementById("inp-address").value = "";
-    } catch (err) { alert("Booking failed: " + err.message); }
-    finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
+      await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeApp.name, charge: activeApp.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selDate}, ${selSlot}`, statusIndex: 0, techName: "", techPhone: "", referredBy: refBy, commissionPaid: false, createdAt: Date.now() });
+      await sendMail({ _subject: `New FixPro Repair: ${bookingCode} (${activeApp.name} - ${area})`, Booking_ID: bookingCode, Appliance: activeApp.name, Visit_Fee: "Rs." + activeApp.price, Issues: (selectedIssues.join(", ") || "See note") + (notes ? " | " + notes : ""), Customer: name, Mobile: "+91 " + phone, Area: area, Address: address, Slot: `${selDate}, ${selSlot}`, Referred_By: refBy ? `${refBy} (20% Cut if 1st Repair)` : "Direct", Admin: BASE_URL + "admin.html" });
+      saveAndTrack(bookingCode, area); document.getElementById("inp-address").value = "";
+    } catch (e) { alert("Error: " + e.message); } finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
   };
 
-  // --- BUY USED (STANDARD + "OTHER") ---
   window.openBuy = (id) => {
-    document.getElementById("buy-custom-budget").value = "";
-    document.getElementById("buy-custom-item").value = "";
+    document.getElementById("buy-custom-budget").value = ""; document.getElementById("buy-custom-item").value = "";
     if (id === "other") {
-      activeBuyApp = { id: "other", name: "Custom Appliance", warranty: "Service Warranty", rates: [] };
-      selectedBuyRate = null;
-      document.getElementById("buy-title").innerText = "Want Something Else?";
-      document.getElementById("buy-warranty-badge").innerText = "Warranty Included";
-      document.getElementById("buy-hero-card").classList.add("hidden");
-      document.getElementById("buy-custom-item-box").classList.remove("hidden");
-      document.getElementById("buy-rates-container").innerHTML = "";
-      document.getElementById("buy-budget-heading").innerText = "1. Aapka Budget (₹) *";
-      document.getElementById("buy-budget-label").innerText = "Approx Budget Likhein *";
+      activeBuy = { id: "other", name: "Custom Appliance", warranty: "Service Warranty", rates: [] }; selBuyRate = null;
+      document.getElementById("buy-title").innerText = "Want Something Else?"; document.getElementById("buy-warranty-badge").innerText = "Warranty Included";
+      document.getElementById("buy-hero-card").classList.add("hidden"); document.getElementById("buy-custom-item-box").classList.remove("hidden");
+      document.getElementById("buy-rates-container").innerHTML = ""; document.getElementById("buy-budget-heading").innerText = "1. Aapka Budget (₹) *";
       document.getElementById("buy-footer-price").innerText = "Custom Budget";
     } else {
-      activeBuyApp = usedAppliances.find(u => u.id === id);
-      selectedBuyRate = activeBuyApp.rates[0];
-      document.getElementById("buy-title").innerText = `Buy Used ${activeBuyApp.name}`;
-      document.getElementById("buy-warranty-badge").innerText = activeBuyApp.warranty;
-      document.getElementById("buy-warranty-text").innerText = `${activeBuyApp.warranty} by FixPro`;
-      document.getElementById("buy-hero-card").classList.remove("hidden");
-      document.getElementById("buy-custom-item-box").classList.add("hidden");
-      document.getElementById("buy-budget-heading").innerText = "1. Kitne Rupees Ka Chahiye? (Rate Card) *";
-      document.getElementById("buy-budget-label").innerText = "Ya Apna Budget Likhein (Optional)";
-      const heroImg = document.getElementById("buy-hero-img");
-      delete heroImg.dataset.step;
-      heroImg.onerror = () => window.handleBuyImgErr(heroImg, activeBuyApp.altImg, activeBuyApp.fallback);
-      heroImg.src = activeBuyApp.img;
+      activeBuy = usedAppliances.find(u => u.id === id); selBuyRate = activeBuy.rates[0];
+      document.getElementById("buy-title").innerText = `Buy Used ${activeBuy.name}`; document.getElementById("buy-warranty-badge").innerText = activeBuy.warranty;
+      document.getElementById("buy-warranty-text").innerText = `${activeBuy.warranty} by FixPro`;
+      document.getElementById("buy-hero-card").classList.remove("hidden"); document.getElementById("buy-custom-item-box").classList.add("hidden");
+      document.getElementById("buy-budget-heading").innerText = "1. Kitne Rupees Ka Chahiye? *";
+      const hImg = document.getElementById("buy-hero-img"); delete hImg.dataset.s; hImg.onerror = () => handleBuyImgErr(hImg, activeBuy.altImg, activeBuy.fallback); hImg.src = activeBuy.img;
       renderBuyRates();
     }
-    renderAreaChips("buy-area-chips", selectedBuyAreaChip, "selectBuyAreaChip");
-    showOnlyScreen("screen-buy", false);
+    renderChips("buy-area-chips", buyChip, "selectBuyAreaChip"); showOnly("screen-buy", false);
   };
-
   function renderBuyRates() {
-    document.getElementById("buy-rates-container").innerHTML = activeBuyApp.rates.map((r, i) => {
-      const active = selectedBuyRate && selectedBuyRate.label === r.label;
-      return `
-        <div onclick="selectBuyRate(${i})" class="p-3 rounded-xl border ${active ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'} flex items-center justify-between cursor-pointer">
-          <div>
-            <div class="text-xs font-bold text-slate-900">${r.label}</div>
-            <div class="text-[11px] font-extrabold text-emerald-700 mt-0.5">₹${r.price}</div>
-          </div>
-          <div class="w-5 h-5 rounded-full border flex items-center justify-center ${active ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">
-            ${active ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
-          </div>
-        </div>`;
+    document.getElementById("buy-rates-container").innerHTML = activeBuy.rates.map((r, i) => {
+      const a = selBuyRate && selBuyRate.label === r.label;
+      return `<div onclick="selectBuyRate(${i})" class="p-3 rounded-xl border ${a?'border-emerald-600 bg-emerald-50':'border-slate-200 bg-slate-50'} flex items-center justify-between cursor-pointer"><div><div class="text-xs font-bold">${r.label}</div><div class="text-[11px] font-extrabold text-emerald-700">₹${r.price}</div></div><div class="w-5 h-5 rounded-full border flex items-center justify-center ${a?'bg-emerald-600 border-emerald-600 text-white':'border-slate-300'}">${a?'✓':''}</div></div>`;
     }).join("");
-    document.getElementById("buy-footer-price").innerText = selectedBuyRate ? `₹${selectedBuyRate.price}` : "Select option";
+    document.getElementById("buy-footer-price").innerText = selBuyRate ? `₹${selBuyRate.price}` : "Select option";
   }
-
-  window.selectBuyRate = (idx) => { selectedBuyRate = activeBuyApp.rates[idx]; renderBuyRates(); };
-  window.selectBuyAreaChip = (area) => {
-    selectedBuyAreaChip = area;
-    const inp = document.getElementById("buy-area");
-    inp.value = area === "Other Area" ? "" : area + " "; inp.focus();
-    renderAreaChips("buy-area-chips", selectedBuyAreaChip, "selectBuyAreaChip");
-  };
+  window.selectBuyRate = (i) => { selBuyRate = activeBuy.rates[i]; renderBuyRates(); };
+  window.selectBuyAreaChip = (a) => { buyChip = a; const i = document.getElementById("buy-area"); i.value = a === "Other Area" ? "" : a + " "; i.focus(); renderChips("buy-area-chips", buyChip, "selectBuyAreaChip"); };
 
   window.confirmBuy = async () => {
-    const isOther = activeBuyApp.id === "other";
-    const customItem = document.getElementById("buy-custom-item").value.trim();
-    const area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), customBudget = document.getElementById("buy-custom-budget").value.trim();
-    if (isOther && (!customItem || !customBudget)) return alert("Kripya batayein kaunsa appliance chahiye aur aapka budget kya hai.");
-    if (!area || !name || !isValidIndianPhone(phone)) return alert("Please select Area, enter Name, and a valid 10-digit Mobile Number.");
-
-    const btn = document.getElementById("buy-confirm-btn");
-    btn.disabled = true; btn.innerText = "Sending...";
+    const isO = activeBuy.id === "other", cItem = document.getElementById("buy-custom-item").value.trim(), area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), cBud = document.getElementById("buy-custom-budget").value.trim();
+    if (isO && (!cItem || !cBud)) return alert("Appliance aur Budget likhein.");
+    if (!area || !name || !isValidPhone(phone)) return alert("Area, Name & valid 10-digit Mobile Number bharein.");
+    const btn = document.getElementById("buy-confirm-btn"); btn.disabled = true; btn.innerText = "Sending...";
     try {
-      const bookingCode = "BUY-" + Math.floor(1000 + Math.random() * 9000);
-      const itemName = isOther ? customItem : activeBuyApp.name;
-      const budgetStr = isOther ? customBudget : (customBudget ? `${selectedBuyRate.price} (${customBudget})` : selectedBuyRate.price);
-      const issueTags = isOther ? ["Custom Used Request", "Free Delivery upto 15k"] : [selectedBuyRate.label, activeBuyApp.warranty, "Free Delivery upto 15k"];
-
-      await addDoc(collection(db, "bookings"), {
-        bookingCode, appliance: `BUY USED: ${itemName}`, charge: budgetStr, issues: issueTags,
-        notes: customBudget, area, address: "Delivery Inquiry (Call for stock photos)", name, phone,
-        slot: "Used Appliance Inquiry", statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now()
-      });
-      await sendEmailAlert({
-        _subject: `New BUY Inquiry: ${bookingCode} (${itemName} - ${area})`,
-        Inquiry_ID: bookingCode, Type: "BUY SECOND-HAND APPLIANCE", Appliance: itemName,
-        Budget: "Rs." + budgetStr, Delivery: "Free Delivery up to Rs.15,000", Customer_Name: name, Mobile: "+91 " + phone, Area: area,
-        Owner_Panel: "https://shaikhy958-create.github.io/Fixpro/admin.html"
-      });
-      saveCodeAndTrack(bookingCode, area);
-    } catch (err) { alert("Request failed: " + err.message); }
-    finally { btn.disabled = false; btn.innerText = "Request Photos & Price"; }
+      const bookingCode = "BUY-" + Math.floor(1000 + Math.random() * 9000), itemName = isO ? cItem : activeBuy.name, bud = isO ? cBud : (cBud ? `${selBuyRate.price} (${cBud})` : selBuyRate.price);
+      await addDoc(collection(db, "bookings"), { bookingCode, appliance: `BUY USED: ${itemName}`, charge: bud, issues: [isO ? "Custom Used" : selBuyRate.label, activeBuy.warranty, "Free Delivery <=15k"], notes: cBud, area, address: "Delivery Inquiry", name, phone, slot: "Used Appliance Inquiry", statusIndex: 0, techName: "", techPhone: "", referredBy: "", createdAt: Date.now() });
+      await sendMail({ _subject: `New BUY Inquiry: ${bookingCode} (${itemName} - ${area})`, Inquiry_ID: bookingCode, Appliance: itemName, Budget: "Rs." + bud, Delivery: "Free Delivery up to Rs.15,000", Customer: name, Mobile: "+91 " + phone, Area: area, Admin: BASE_URL + "admin.html" });
+      saveAndTrack(bookingCode, area);
+    } catch (e) { alert("Error: " + e.message); } finally { btn.disabled = false; btn.innerText = "Request Photos & Price"; }
   };
 
-  function saveCodeAndTrack(bookingCode, area) {
-    myCodes = [bookingCode, ...myCodes.filter(c => c !== bookingCode)].slice(0, 10);
+  function saveAndTrack(code, area) {
+    myCodes = [code, ...myCodes.filter(c => c !== code)].slice(0, 10);
     localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
-    subscribeMyBookings();
-    document.getElementById("header-location").innerText = area;
-    switchNav("track");
+    subscribeMyBookings(); document.getElementById("header-location").innerText = area; switchNav("track");
   }
-
   window.lookupBooking = async () => {
     const code = document.getElementById("lookup-id").value.trim().toUpperCase();
     if (!code) return;
     const snap = await getDocs(query(collection(db, "bookings"), where("bookingCode", "==", code)));
-    if (snap.empty) return alert("No booking found with ID: " + code);
+    if (snap.empty) return alert("No booking found: " + code);
     myCodes = [code, ...myCodes.filter(c => c !== code)].slice(0, 10);
-    localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes));
-    subscribeMyBookings();
-    document.getElementById("lookup-id").value = "";
+    localStorage.setItem("fixpro_my_codes", JSON.stringify(myCodes)); subscribeMyBookings(); document.getElementById("lookup-id").value = "";
   };
 
   function renderTrack() {
     const list = document.getElementById("track-list");
-    if (liveBookings.length === 0) {
-      list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center"><div class="text-sm font-bold text-slate-800">No requests yet</div><p class="text-xs text-slate-500 mt-1 mb-4">Book a repair or inquire for second-hand appliances.</p><button onclick="switchNav('home')" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Go to Home</button></div>`;
-      return;
-    }
+    if (!liveBookings.length) { list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No requests yet.<br><button onclick="switchNav('home')" class="mt-3 bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl">Go Home</button></div>`; return; }
     list.innerHTML = liveBookings.map(b => {
-      const isBuy = (b.bookingCode || "").startsWith("BUY-");
-      const waMsg = encodeURIComponent(`Hi FixPro, my ID is ${b.bookingCode} (${b.appliance}) in ${b.area}.`);
-      return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
-            <div>
-              <span class="text-[11px] font-bold ${isBuy ? 'text-emerald-700 bg-emerald-50' : 'text-blue-600 bg-blue-50'} px-2 py-0.5 rounded-md">${b.bookingCode}</span>
-              <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.appliance}</h3>
-              <p class="text-xs text-slate-500">${b.slot} • ${b.area}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-xs font-bold text-slate-900">₹${b.charge}</div>
-              <div class="text-[10px] text-slate-400">${isBuy ? 'Budget' : 'Visit Fee'}</div>
-            </div>
-          </div>
-          ${b.techName ? `
-            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${b.techName.charAt(0).toUpperCase()}</div>
-                <div>
-                  <div class="text-xs font-bold text-slate-900">${b.techName}</div>
-                  <div class="text-[11px] text-slate-500">FixPro Expert • 4.9★</div>
-                </div>
-              </div>
-              ${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Call</a>` : ''}
-            </div>` : ''}
-          <div class="space-y-3 pl-2">
-            ${statusSteps.map((st, idx) => {
-              const done = idx < b.statusIndex, current = idx === b.statusIndex;
-              return `<div class="flex gap-3 items-start"><div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 text-white' : current ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">${done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}</div><div><div class="text-xs font-bold ${current ? 'text-blue-600' : done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>${current ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}</div></div>`;
-            }).join("")}
-          </div>
-          <a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 fill-[#25D366]" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.922 1.922 1.219 2.203 1.359.281.141.453.125.625-.078.172-.203.719-.844.906-1.125.188-.281.375-.234.625-.141.25.094 1.609.766 1.891.906.281.141.469.203.531.313.063.109.063.641-.188 1.344z"/></svg>
-            ${isBuy ? 'Get Live Photos on WhatsApp' : 'Coordinate on WhatsApp'}
-          </a>
-        </div>`;
+      const isBuy = (b.bookingCode || "").startsWith("BUY-"), waMsg = encodeURIComponent(`Hi FixPro, my ID is ${b.bookingCode} (${b.appliance}) in ${b.area}.`);
+      return `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex justify-between border-b border-slate-100 pb-2.5">
+          <div><span class="text-[11px] font-bold ${isBuy?'text-emerald-700 bg-emerald-50':'text-blue-600 bg-blue-50'} px-2 py-0.5 rounded">${b.bookingCode}</span><h3 class="text-base font-extrabold mt-1">${b.appliance}</h3><p class="text-xs text-slate-500">${b.slot} • ${b.area}</p></div>
+          <div class="text-right"><div class="text-xs font-bold">₹${b.charge}</div><div class="text-[10px] text-slate-400">${isBuy?'Budget':'Visit Fee'}</div></div>
+        </div>
+        ${b.techName ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between text-xs"><div><b>${b.techName}</b> <span class="text-slate-500">• FixPro Expert</span></div>${b.techPhone?`<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg">Call</a>`:''}</div>` : ''}
+        <div class="space-y-2 pl-1">${statusSteps.map((s,i)=>`<div class="flex items-center gap-2.5 text-xs ${i===b.statusIndex?'text-blue-600 font-bold':i<b.statusIndex?'text-slate-900 font-semibold':'text-slate-400'}"><span class="w-3 h-3 rounded-full ${i<b.statusIndex?'bg-emerald-500':i===b.statusIndex?'bg-blue-600':'bg-slate-200'}"></span>${s}</div>`).join("")}</div>
+        <a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex items-center justify-center">💬 ${isBuy?'Get Live Photos on WhatsApp':'Coordinate on WhatsApp'}</a>
+      </div>`;
     }).join("");
   }
 
-  function showOnlyScreen(screenId, showBars = true) {
-    ["screen-home", "screen-issues", "screen-address", "screen-buy", "screen-track"].forEach(id => {
-      const el = document.getElementById(id);
-      if (id === screenId) { el.classList.remove("hidden"); if (["screen-issues", "screen-address", "screen-buy"].includes(id)) el.classList.add("flex"); }
+  function showOnly(id, bars = true) {
+    ["screen-home","screen-issues","screen-address","screen-buy","screen-track"].forEach(s => {
+      const el = document.getElementById(s);
+      if (s === id) { el.classList.remove("hidden"); if (["screen-issues","screen-address","screen-buy"].includes(s)) el.classList.add("flex"); }
       else { el.classList.add("hidden"); el.classList.remove("flex"); }
     });
-    document.getElementById("main-header").style.display = showBars ? "flex" : "none";
-    document.getElementById("bottom-nav").style.display = showBars ? "flex" : "none";
-    document.getElementById("wa-float").style.display = showBars ? "flex" : "none";
+    document.getElementById("main-header").style.display = bars ? "flex" : "none";
+    document.getElementById("bottom-nav").style.display = bars ? "flex" : "none";
+    document.getElementById("wa-float").style.display = bars ? "flex" : "none";
     window.scrollTo(0, 0);
   }
-
-  window.switchNav = (tab) => {
-    ["home", "track"].forEach(t => {
-      document.getElementById(`nav-${t}`).classList.toggle("text-slate-900", t === tab);
-      document.getElementById(`nav-${t}`).classList.toggle("text-slate-400", t !== tab);
-    });
-    if (tab === "home") { renderHome(); showOnlyScreen("screen-home", true); }
-    if (tab === "track") { renderTrack(); showOnlyScreen("screen-track", true); }
+  window.switchNav = (t) => {
+    ["home","track"].forEach(x => { document.getElementById(`nav-${x}`).classList.toggle("text-slate-900", x===t); document.getElementById(`nav-${x}`).classList.toggle("text-slate-400", x!==t); });
+    if (t === "home") { renderHome(); showOnly("screen-home", true); } else { renderTrack(); showOnly("screen-track", true); }
   };
   window.backToHome = () => switchNav("home");
-  window.backToStep1 = () => showOnlyScreen("screen-issues", false);
-
-  renderHome();
-  subscribeMyBookings();
+  window.backToStep1 = () => showOnly("screen-issues", false);
+  renderHome(); subscribeMyBookings();
 </script>
 </body>
 </html>
