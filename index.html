@@ -46,6 +46,27 @@
     </div>
   </div>
 
+  <!-- NOTIFICATIONS MODAL -->
+  <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl fade-in max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Notifications</h3>
+          <p class="text-[11px] text-slate-500">Live booking & technician updates</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearNotifs()" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Clear</button>
+          <button onclick="closeModal('notif-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+        </div>
+      </div>
+      <div id="notif-perm-box" class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="text-[11px] text-blue-950 font-semibold">Phone Notification Bar par live alerts paane ke liye Allow karein:</div>
+        <button id="notif-enable-btn" onclick="askNotifPermission()" class="bg-blue-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">Allow</button>
+      </div>
+      <div id="notif-list" class="space-y-2"></div>
+    </div>
+  </div>
+
   <!-- REFER & EARN 20% MODAL -->
   <div id="refer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl fade-in">
@@ -120,7 +141,10 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="perm-install-btn" onclick="handleInstallClick()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-sm">Install</button>
       <button onclick="openReferModal()" class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full">🎁 20%</button>
-      <button onclick="openReviewModal()" id="header-rating-btn" class="bg-slate-100 px-2 py-1.5 rounded-full text-[11px] font-bold text-slate-700">★ 4.8</button>
+      <button id="bell-btn" onclick="openNotifModal()" class="relative bg-slate-100 hover:bg-slate-200 p-2 rounded-full text-slate-700" aria-label="Notifications">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+        <span id="bell-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
+      </button>
     </div>
   </header>
 
@@ -327,7 +351,7 @@
     💬 WhatsApp
   </a>
 
-  <!-- BOTTOM NAVIGATION (3 TABS: SERVICES, TRACK, PROFILE) -->
+  <!-- BOTTOM NAVIGATION (4 TABS: SERVICES, TRACK, PROFILE, RATE) -->
   <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-[440px] mx-auto bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30">
     <button onclick="switchNav('home')" id="nav-home" class="flex-1 flex flex-col items-center py-1 text-slate-900">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
@@ -340,6 +364,10 @@
     <button onclick="switchNav('profile')" id="nav-profile" class="flex-1 flex flex-col items-center py-1 text-slate-400">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
       <span class="text-[11px] font-semibold">Profile</span>
+    </button>
+    <button onclick="openReviewModal()" id="nav-rate" class="flex-1 flex flex-col items-center py-1 text-amber-600">
+      <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span class="text-[11px] font-bold" id="bottom-rating-text">★ 4.8</span>
     </button>
   </nav>
 </div>
@@ -392,6 +420,108 @@
     } else document.getElementById("install-modal").classList.remove("hidden");
   };
   window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+  // NOTIFICATIONS, BELL BADGE & NOTIFICATION BAR ALERTS
+  let notifs = JSON.parse(localStorage.getItem("fixpro_notifs") || "[]");
+  let snapMap = JSON.parse(localStorage.getItem("fixpro_booking_snap") || "{}");
+
+  function updateBellUI() {
+    const unread = notifs.filter(n => !n.read).length;
+    const badge = document.getElementById("bell-badge");
+    if (unread > 0) {
+      badge.innerText = unread > 99 ? "99+" : unread;
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+    if ("setAppBadge" in navigator) {
+      if (unread > 0) navigator.setAppBadge(unread).catch(() => {});
+      else if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});
+    }
+  }
+
+  function updateNotifPermBox() {
+    const box = document.getElementById("notif-perm-box");
+    if (!("Notification" in window) || Notification.permission === "granted") {
+      box.classList.add("hidden");
+    } else {
+      box.classList.remove("hidden");
+      const btn = document.getElementById("notif-enable-btn");
+      btn.innerText = Notification.permission === "denied" ? "Blocked" : "Allow";
+    }
+  }
+
+  window.askNotifPermission = async (silent = false) => {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch (e) {}
+    } else if (!silent && Notification.permission === "denied") {
+      alert("Browser settings mein jaakar FixPro ke liye Notifications Allow karein.");
+    }
+    updateNotifPermBox();
+  };
+
+  async function showPhoneNotification(title, body, code) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = {
+      body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      tag: "fixpro-" + code + "-" + Date.now(),
+      renotify: true,
+      vibrate: [200, 100, 200]
+    };
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, opts);
+          return;
+        }
+      }
+      new Notification(title, opts);
+    } catch (e) {
+      try { new Notification(title, opts); } catch (err) {}
+    }
+  }
+
+  function renderNotifList() {
+    const list = document.getElementById("notif-list");
+    if (notifs.length === 0) {
+      list.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">Abhi tak koi naya notification nahi hai.</div>`;
+      return;
+    }
+    list.innerHTML = notifs.map(n => {
+      const t = n.time ? new Date(n.time).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      return `
+        <div onclick="closeModal('notif-modal'); switchNav('track');" class="p-3 rounded-2xl border cursor-pointer ${!n.read ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-900">${n.title}</span>
+            ${!n.read ? `<span class="text-[9px] font-extrabold bg-blue-600 text-white px-1.5 py-0.5 rounded-full">NEW</span>` : `<span class="text-[10px] text-slate-400">${t}</span>`}
+          </div>
+          <p class="text-xs text-slate-700 mt-1 font-medium">${n.body}</p>
+          ${!n.read ? `<div class="text-[10px] text-slate-400 mt-1">${t}</div>` : ''}
+        </div>`;
+    }).join("");
+  }
+
+  window.openNotifModal = () => {
+    updateNotifPermBox();
+    renderNotifList();
+    document.getElementById("notif-modal").classList.remove("hidden");
+    notifs = notifs.map(n => ({ ...n, read: true }));
+    localStorage.setItem("fixpro_notifs", JSON.stringify(notifs));
+    updateBellUI();
+  };
+
+  window.clearNotifs = () => {
+    notifs = [];
+    localStorage.setItem("fixpro_notifs", "[]");
+    renderNotifList();
+    updateBellUI();
+  };
+
+  updateBellUI();
 
   // PHONE REGISTRATION & PROFILE
   function isValidPhone(p) { return /^[6-9]\d{9}$/.test(p) && !/^(\d)\1{9}$/.test(p); }
@@ -486,7 +616,7 @@
     allReviews = snap.docs.map(d => d.data());
     if (allReviews.length > 0) {
       const avg = (allReviews.reduce((s, r) => s + (r.rating || 5), 0) / allReviews.length).toFixed(1);
-      document.getElementById("header-rating-btn").innerText = `★ ${avg}`;
+      document.getElementById("bottom-rating-text").innerText = `★ ${avg}`;
     }
     document.getElementById("modal-reviews-list").innerHTML = allReviews.length === 0
       ? `<p class="text-xs text-slate-400 text-center py-2">Be the first to rate FixPro!</p>`
@@ -539,6 +669,47 @@
     }
   };
 
+  function checkBookingNotifications(bookings) {
+    let changed = false;
+    bookings.forEach(b => {
+      const code = b.bookingCode;
+      if (!code) return;
+      const curState = {
+        statusIndex: b.statusIndex ?? 0,
+        techName: b.techName || "",
+        totalBill: b.totalBill || ""
+      };
+      const prev = snapMap[code];
+      if (!prev) {
+        snapMap[code] = curState;
+        changed = true;
+      } else {
+        const updates = [];
+        if (curState.statusIndex !== prev.statusIndex) {
+          const st = (statusSteps[curState.statusIndex] || statusSteps[0]).label;
+          updates.push(`Status: ${st}`);
+        }
+        if (curState.techName && curState.techName !== prev.techName) {
+          updates.push(`Technician: ${curState.techName}${b.techPhone ? " (" + b.techPhone + ")" : ""}`);
+        }
+        if (curState.totalBill && String(curState.totalBill) !== String(prev.totalBill)) {
+          updates.push(`Final Bill: ₹${curState.totalBill}`);
+        }
+        if (updates.length > 0) {
+          const title = `${b.appliance} (${code})`;
+          const body = updates.join(" • ");
+          notifs = [{ id: Date.now() + Math.random(), code, title, body, time: Date.now(), read: false }, ...notifs].slice(0, 20);
+          localStorage.setItem("fixpro_notifs", JSON.stringify(notifs));
+          snapMap[code] = curState;
+          changed = true;
+          updateBellUI();
+          showPhoneNotification(title, body, code);
+        }
+      }
+    });
+    if (changed) localStorage.setItem("fixpro_booking_snap", JSON.stringify(snapMap));
+  }
+
   function subscribeMyBookings() {
     if (unsubTrack) unsubTrack();
     let q = savedPhone
@@ -547,6 +718,7 @@
     if (!q) { liveBookings = []; updateBanner(); renderTrack(); renderProfile(); return; }
     unsubTrack = onSnapshot(q, (snap) => {
       liveBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+      checkBookingNotifications(liveBookings);
       updateBanner(); renderTrack(); renderProfile();
     });
   }
@@ -557,7 +729,7 @@
     if (activeB) {
       banner.classList.remove("hidden");
       document.getElementById("banner-title").innerText = `${activeB.appliance} • ${activeB.bookingCode}`;
-      document.getElementById("banner-sub").innerText = `Status: ${statusSteps[activeB.statusIndex].label}`;
+      document.getElementById("banner-sub").innerText = `Status: ${(statusSteps[activeB.statusIndex] || statusSteps[0]).label}`;
     } else banner.classList.add("hidden");
   }
 
@@ -631,8 +803,11 @@
     if (!area || !address || !name || !isValidPhone(phone)) return alert("Please fill Area, Address, Name, and valid 10-digit Mobile Number.");
     const btn = document.getElementById("confirm-btn"); btn.disabled = true; btn.innerText = "Booking...";
     try {
+      await askNotifPermission(true);
       const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
       const validRef = savedRef && savedRef !== phone ? savedRef : "";
+      snapMap[bookingCode] = { statusIndex: 0, techName: "", totalBill: "" };
+      localStorage.setItem("fixpro_booking_snap", JSON.stringify(snapMap));
       await addDoc(collection(db, "bookings"), { bookingCode, appliance: activeAppliance.name, charge: activeAppliance.price, issues: selectedIssues, notes, area, address, name, phone, slot: `${selectedDate}, ${selectedSlot}`, referredBy: validRef, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
       await sendEmailAlert({ _subject: `New FixPro Repair: ${bookingCode} (${activeAppliance.name} - ${area})`, Booking_ID: bookingCode, Appliance: activeAppliance.name, Fee: "Rs." + activeAppliance.price, Issues: (selectedIssues.join(", ") || "See note") + (notes ? " | " + notes : ""), Customer: name, Mobile: "+91 " + phone, Area: area, Address: address, Slot: `${selectedDate}, ${selectedSlot}`, Referred_By: validRef || "Direct", Admin: BASE_URL + "admin.html" });
       saveCodeAndTrack(bookingCode, area, phone, name);
@@ -684,9 +859,12 @@
     if (!area || !name || !isValidPhone(phone)) return alert("Please fill Area, Name, and valid 10-digit Mobile Number.");
     const btn = document.getElementById("buy-confirm-btn"); btn.disabled = true; btn.innerText = "Sending...";
     try {
+      await askNotifPermission(true);
       const bookingCode = "BUY-" + Math.floor(1000 + Math.random() * 9000);
       const itemName = isOther ? customItem : activeBuyApp.name;
       const budgetStr = isOther ? customBudget : (customBudget ? `${selectedBuyRate.price} (${customBudget})` : selectedBuyRate.price);
+      snapMap[bookingCode] = { statusIndex: 0, techName: "", totalBill: "" };
+      localStorage.setItem("fixpro_booking_snap", JSON.stringify(snapMap));
       await addDoc(collection(db, "bookings"), { bookingCode, appliance: `BUY USED: ${itemName}`, charge: budgetStr, issues: isOther ? ["Custom Used Request", "Free Delivery upto 15k"] : [selectedBuyRate.label, activeBuyApp.warranty, "Free Delivery upto 15k"], notes: customBudget, area, address: "Delivery Inquiry", name, phone, slot: "Used Appliance Inquiry", referredBy: savedRef || "", statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
       await sendEmailAlert({ _subject: `New BUY Inquiry: ${bookingCode} (${itemName} - ${area})`, Inquiry_ID: bookingCode, Appliance: itemName, Budget: "Rs." + budgetStr, Customer: name, Mobile: "+91 " + phone, Area: area, Admin: BASE_URL + "admin.html" });
       saveCodeAndTrack(bookingCode, area, phone, name);
@@ -772,7 +950,7 @@
             <div class="text-right"><span class="text-[11px] font-bold bg-slate-100 px-2 py-0.5 rounded">${b.bookingCode}</span><div class="text-[10px] text-slate-400 mt-0.5">${dt}</div></div>
           </div>
           <div class="text-xs space-y-1 text-slate-700">
-            <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-bold ${isDone ? 'text-emerald-600' : 'text-blue-600'}">${statusSteps[b.statusIndex].label}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-bold ${isDone ? 'text-emerald-600' : 'text-blue-600'}">${(statusSteps[b.statusIndex] || statusSteps[0]).label}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">${isDone ? 'Total Paid:' : 'Est. Fee:'}</span><span class="font-extrabold text-slate-900">₹${paidAmt}</span></div>
             <div class="pt-1"><span class="text-slate-500 block text-[11px]">Work / Parts Changed:</span><span class="font-semibold text-slate-800">${workDone}</span></div>
             ${b.techName ? `<div class="text-[11px] text-slate-500">Technician: <b>${b.techName}</b></div>` : ''}
