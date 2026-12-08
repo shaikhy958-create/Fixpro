@@ -129,6 +129,16 @@
     </div>
   </div>
 
+  <!-- CUSTOM COMPACT WHITE POPUP -->
+  <div id="custom-popup" onclick="if(event.target===this) closePopup()" class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-4">
+    <div class="bg-white w-[85%] max-w-[290px] rounded-3xl p-5 text-center shadow-2xl fade-in">
+      <div id="cp-icon" class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center"></div>
+      <h4 id="cp-title" class="hidden text-sm font-extrabold text-slate-900 mb-1"></h4>
+      <p id="cp-msg" class="text-xs leading-relaxed mb-4"></p>
+      <button onclick="closePopup()" class="w-full bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">OK</button>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-3.5 py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -375,6 +385,40 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot, orderBy, limit, doc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+  window.showPopup = (msg, type = "error", title = "") => {
+    const box = document.getElementById("custom-popup");
+    const icon = document.getElementById("cp-icon");
+    const titleEl = document.getElementById("cp-title");
+    const msgEl = document.getElementById("cp-msg");
+
+    if (title) {
+      titleEl.innerText = title;
+      titleEl.classList.remove("hidden");
+    } else {
+      titleEl.classList.add("hidden");
+    }
+
+    msgEl.innerText = msg;
+    if (type === "success") {
+      icon.className = "w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center bg-emerald-500 text-white shadow-md shadow-emerald-500/30";
+      icon.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      msgEl.className = "text-xs font-semibold text-slate-600 leading-relaxed mb-4";
+    } else {
+      icon.className = "w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center bg-red-100 text-red-600";
+      icon.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>`;
+      msgEl.className = "text-xs font-bold text-red-600 leading-relaxed mb-4";
+    }
+
+    box.classList.remove("hidden");
+    box.classList.add("flex");
+  };
+
+  window.closePopup = () => {
+    const box = document.getElementById("custom-popup");
+    box.classList.add("hidden");
+    box.classList.remove("flex");
+  };
+
   const OWNER_WA = "918081385059", FORMSPREE_URL = "https://formspree.io/f/mkjbnzgq", BASE_URL = "https://shaikhy958-create.github.io/Fixpro/";
   const db = getFirestore(initializeApp({
     apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
@@ -456,7 +500,7 @@
     if (Notification.permission === "default") {
       try { await Notification.requestPermission(); } catch (e) {}
     } else if (!silent && Notification.permission === "denied") {
-      alert("Browser settings mein jaakar FixPro ke liye Notifications Allow karein.");
+      showPopup("Browser settings mein jaakar FixPro ke liye Notifications Allow karein.", "error");
     }
     updateNotifPermBox();
   };
@@ -578,7 +622,10 @@
     else { need.classList.add("hidden"); ready.classList.remove("hidden"); document.getElementById("my-ref-link").innerText = `${BASE_URL}?ref=${savedPhone}`; }
     document.getElementById("refer-modal").classList.remove("hidden");
   };
-  window.copyRefLink = async () => { await navigator.clipboard.writeText(document.getElementById("my-ref-link").innerText); alert("Referral link copied!"); };
+  window.copyRefLink = async () => {
+    await navigator.clipboard.writeText(document.getElementById("my-ref-link").innerText);
+    showPopup("Referral link copied!", "success");
+  };
   window.shareRefWa = () => {
     const link = document.getElementById("my-ref-link").innerText;
     window.open(`https://wa.me/?text=${encodeURIComponent("Washing Machine, AC, Fridge repair ya tested used appliances ke liye FixPro App use karein:\n\n" + link)}`, "_blank");
@@ -604,12 +651,12 @@
   }
   window.submitReview = async () => {
     const name = document.getElementById("rev-name").value.trim() || "Customer", msg = document.getElementById("rev-msg").value.trim();
-    if (!msg) return alert("Kripya apna review likhein.");
+    if (!msg) return showPopup("Kripya apna review likhein.", "error");
     await addDoc(collection(db, "reviews"), { name, rating: selectedStars, comment: msg, phone: savedPhone, bookingDocId: reviewBookingId, createdAt: Date.now() });
     if (reviewBookingId) await updateDoc(doc(db, "bookings", reviewBookingId), { rating: selectedStars }).catch(() => {});
     document.getElementById("rev-msg").value = "";
-    alert("Thank you for your " + selectedStars + "★ rating!");
     closeModal("review-modal");
+    showPopup("Thank you for your " + selectedStars + "★ rating!", "success", "Review Submitted");
   };
 
   onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(15)), (snap) => {
@@ -779,7 +826,9 @@
   }
   window.toggleIssue = (p) => { selectedIssues = selectedIssues.includes(p) ? selectedIssues.filter(i => i !== p) : [...selectedIssues, p]; renderIssues(); };
   window.goToStep2 = () => {
-    if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) return alert("Please select at least one issue or describe the problem.");
+    if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) {
+      return showPopup("Please select at least one issue or describe the problem.", "error");
+    }
     renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip"); renderSlots(); showOnlyScreen("screen-address", false);
   };
 
@@ -800,7 +849,7 @@
 
   window.confirmBooking = async () => {
     const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = document.getElementById("inp-phone").value.trim(), notes = document.getElementById("issue-notes").value.trim();
-    if (!area || !address || !name || !isValidPhone(phone)) return alert("Please fill Area, Address, Name, and valid 10-digit Mobile Number.");
+    if (!area || !address || !name || !isValidPhone(phone)) return showPopup("Please fill Area, Address, Name, and valid 10-digit Mobile Number.", "error");
     const btn = document.getElementById("confirm-btn"); btn.disabled = true; btn.innerText = "Booking...";
     try {
       await askNotifPermission(true);
@@ -812,7 +861,7 @@
       await sendEmailAlert({ _subject: `New FixPro Repair: ${bookingCode} (${activeAppliance.name} - ${area})`, Booking_ID: bookingCode, Appliance: activeAppliance.name, Fee: "Rs." + activeAppliance.price, Issues: (selectedIssues.join(", ") || "See note") + (notes ? " | " + notes : ""), Customer: name, Mobile: "+91 " + phone, Area: area, Address: address, Slot: `${selectedDate}, ${selectedSlot}`, Referred_By: validRef || "Direct", Admin: BASE_URL + "admin.html" });
       saveCodeAndTrack(bookingCode, area, phone, name);
       document.getElementById("inp-address").value = "";
-    } catch (err) { alert("Booking failed: " + err.message); }
+    } catch (err) { showPopup("Booking failed: " + err.message, "error"); }
     finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
   };
 
@@ -855,8 +904,8 @@
 
   window.confirmBuy = async () => {
     const isOther = activeBuyApp.id === "other", customItem = document.getElementById("buy-custom-item").value.trim(), area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), customBudget = document.getElementById("buy-custom-budget").value.trim();
-    if (isOther && (!customItem || !customBudget)) return alert("Kripya appliance aur budget batayein.");
-    if (!area || !name || !isValidPhone(phone)) return alert("Please fill Area, Name, and valid 10-digit Mobile Number.");
+    if (isOther && (!customItem || !customBudget)) return showPopup("Kripya appliance aur budget batayein.", "error");
+    if (!area || !name || !isValidPhone(phone)) return showPopup("Please fill Area, Name, and valid 10-digit Mobile Number.", "error");
     const btn = document.getElementById("buy-confirm-btn"); btn.disabled = true; btn.innerText = "Sending...";
     try {
       await askNotifPermission(true);
@@ -868,7 +917,7 @@
       await addDoc(collection(db, "bookings"), { bookingCode, appliance: `BUY USED: ${itemName}`, charge: budgetStr, issues: isOther ? ["Custom Used Request", "Free Delivery upto 15k"] : [selectedBuyRate.label, activeBuyApp.warranty, "Free Delivery upto 15k"], notes: customBudget, area, address: "Delivery Inquiry", name, phone, slot: "Used Appliance Inquiry", referredBy: savedRef || "", statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
       await sendEmailAlert({ _subject: `New BUY Inquiry: ${bookingCode} (${itemName} - ${area})`, Inquiry_ID: bookingCode, Appliance: itemName, Budget: "Rs." + budgetStr, Customer: name, Mobile: "+91 " + phone, Area: area, Admin: BASE_URL + "admin.html" });
       saveCodeAndTrack(bookingCode, area, phone, name);
-    } catch (err) { alert("Request failed: " + err.message); }
+    } catch (err) { showPopup("Request failed: " + err.message, "error"); }
     finally { btn.disabled = false; btn.innerText = "Request Photos & Price"; }
   };
 
@@ -881,13 +930,19 @@
     subscribeMyBookings();
     document.getElementById("header-location").innerText = area;
     switchNav("track");
+    const isBuy = bookingCode.startsWith("BUY-");
+    showPopup(
+      isBuy ? `Request ID: ${bookingCode}\nJald hi aapko photos & price mil jayenge.` : `Booking ID: ${bookingCode}\nTechnician jald hi assign hoga.`,
+      "success",
+      isBuy ? "Request Sent!" : "Booking Confirmed!"
+    );
   }
 
   window.lookupBooking = async () => {
     const code = document.getElementById("lookup-id").value.trim().toUpperCase();
     if (!code) return;
     const snap = await getDocs(query(collection(db, "bookings"), where("bookingCode", "==", code)));
-    if (snap.empty) return alert("No booking found with ID: " + code);
+    if (snap.empty) return showPopup("No booking found with ID: " + code, "error");
     const data = snap.docs[0].data();
     if (!savedPhone && data.phone) { savedPhone = data.phone; localStorage.setItem("fixpro_user_phone", data.phone); applyUserUI(); }
     myCodes = [code, ...myCodes.filter(c => c !== code)].slice(0, 10);
@@ -905,6 +960,7 @@
     list.innerHTML = liveBookings.map(b => {
       const isBuy = (b.bookingCode || "").startsWith("BUY-");
       const waMsg = encodeURIComponent(`Hi FixPro, ID: ${b.bookingCode} (${b.appliance}) in ${b.area}.`);
+      const safeTitle = (b.appliance || "").replace(/'/g, "\\'");
       return `
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -918,7 +974,7 @@
               return `<div class="flex gap-2.5 items-start"><div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[9px] ${done ? 'bg-emerald-500 text-white' : cur ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">${done ? '✓' : ''}</div><div><div class="text-xs font-bold ${cur ? 'text-blue-600' : done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>${cur ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}</div></div>`;
             }).join("")}
           </div>
-          ${b.statusIndex === 4 && !b.rating ? `<button onclick="openReviewModal('${b.docId}', '${b.appliance}')" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold py-2 rounded-xl">★ Rate This Service</button>` : ''}
+          ${b.statusIndex === 4 && !b.rating ? `<button onclick="openReviewModal('${b.docId}', '${safeTitle}')" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold py-2 rounded-xl">★ Rate This Service</button>` : ''}
           ${b.rating ? `<div class="text-xs font-bold text-amber-600 text-center">Rated: ${"★".repeat(b.rating)}</div>` : ''}
           <a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex items-center justify-center">💬 Coordinate on WhatsApp</a>
         </div>`;
@@ -966,7 +1022,8 @@
   window.shareReceipt = async (code, app, amt, work, dt) => {
     const txt = `FixPro Digital Receipt\nID: ${code}\nDate: ${dt}\nAppliance: ${app}\nPaid: Rs.${amt}\nWork/Parts: ${work}\n30-Day Service Warranty`;
     if (navigator.share) { try { await navigator.share({ title: "FixPro Receipt " + code, text: txt }); return; } catch (e) {} }
-    await navigator.clipboard.writeText(txt); alert("Receipt copied!");
+    await navigator.clipboard.writeText(txt);
+    showPopup("Receipt copied!", "success");
   };
 
   function showOnlyScreen(screenId, showBars = true) {
