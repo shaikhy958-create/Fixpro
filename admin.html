@@ -77,12 +77,18 @@
 
     <div class="p-4 space-y-4">
       <!-- Filter Tabs -->
-      <div class="grid grid-cols-5 gap-1">
-        <button onclick="setFilter('all')" id="flt-all" class="py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white">All</button>
-        <button onclick="setFilter('active')" id="flt-active" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Active</button>
-        <button onclick="setFilter('done')" id="flt-done" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Done</button>
-        <button onclick="setFilter('ref')" id="flt-ref" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-amber-700">🎁 Ref</button>
-        <button onclick="setFilter('rev')" id="flt-rev" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-blue-700">★ Rev</button>
+      <div class="space-y-1.5">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="setFilter('all')" id="flt-all" class="py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white">All</button>
+          <button onclick="setFilter('repair')" id="flt-repair" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-blue-700">🔧 Repair</button>
+          <button onclick="setFilter('buy')" id="flt-buy" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-emerald-700">🛒 Buy</button>
+          <button onclick="setFilter('active')" id="flt-active" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Active</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="setFilter('done')" id="flt-done" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Done</button>
+          <button onclick="setFilter('ref')" id="flt-ref" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-amber-700">🎁 Ref</button>
+          <button onclick="setFilter('rev')" id="flt-rev" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-blue-700">★ Rev</button>
+        </div>
       </div>
 
       <div id="admin-list" class="space-y-4">
@@ -109,7 +115,8 @@
     appId: "1:1031988314537:web:7a4e265042b565cf78c4b8"
   }));
 
-  const statusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
+  const repairStatusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
+  const buyStatusSteps = ["Inquiry Received", "Photos & Price Shared", "Order Confirmed", "Out for Delivery", "Delivered (Warranty)"];
   let allBookings = [], allReviews = [], currentFilter = "all", initialLoad = true, audioCtx = null;
 
   function playBeep() {
@@ -139,7 +146,7 @@
     document.getElementById("new-alert-text").innerText = `New: ${b.appliance} in ${b.area} (${b.name})`;
     document.getElementById("new-alert-bar").classList.remove("hidden");
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification("New FixPro Booking!", { body: `${b.appliance} • ${b.area} • +91 ${b.phone}`, icon: "./icon-192.png" }); } catch (e) {}
+      try { new Notification("New FixPro Order!", { body: `${b.appliance} • ${b.area} • +91 ${b.phone}`, icon: "./icon-192.png" }); } catch (e) {}
     }
   }
 
@@ -179,7 +186,6 @@
   if (sessionStorage.getItem("fp_adm") === "1") unlock();
 
   function startListeners() {
-    // 1. Visits & Installs Stats
     onSnapshot(doc(db, "analytics", "stats"), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
@@ -187,11 +193,9 @@
         document.getElementById("st-installs").innerText = d.installs || 0;
       }
     });
-    // 2. Registered Customers Count
     onSnapshot(collection(db, "customers"), (snap) => {
       document.getElementById("st-users").innerText = snap.size;
     });
-    // 3. Reviews
     onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (snap) => {
       allReviews = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       if (allReviews.length > 0) {
@@ -200,7 +204,6 @@
       }
       if (currentFilter === "rev") renderList();
     });
-    // 4. Bookings
     onSnapshot(query(collection(db, "bookings"), orderBy("createdAt", "desc")), (snap) => {
       if (!initialLoad) snap.docChanges().forEach((c) => { if (c.type === "added") notifyNewBooking(c.doc.data()); });
       initialLoad = false;
@@ -212,11 +215,11 @@
 
   window.setFilter = (f) => {
     currentFilter = f;
-    ["all", "active", "done", "ref", "rev"].forEach(k => {
-      const col = k === "ref" ? "text-amber-700" : k === "rev" ? "text-blue-700" : "text-slate-600";
+    const colors = { all: "text-slate-600", repair: "text-blue-700", buy: "text-emerald-700", active: "text-slate-600", done: "text-slate-600", ref: "text-amber-700", rev: "text-blue-700" };
+    Object.keys(colors).forEach(k => {
       document.getElementById(`flt-${k}`).className = k === f
         ? "py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white"
-        : `py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 ${col}`;
+        : `py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 ${colors[k]}`;
     });
     renderList();
   };
@@ -262,6 +265,9 @@
     }
 
     const filtered = allBookings.filter(b => {
+      const isBuy = (b.bookingCode || "").startsWith("BUY-");
+      if (currentFilter === "repair") return !isBuy;
+      if (currentFilter === "buy") return isBuy;
       if (currentFilter === "active") return b.statusIndex < 4;
       if (currentFilter === "done") return b.statusIndex === 4;
       if (currentFilter === "ref") return Boolean(b.referredBy);
@@ -273,6 +279,8 @@
     }
 
     list.innerHTML = filtered.map(b => {
+      const isBuy = (b.bookingCode || "").startsWith("BUY-");
+      const steps = isBuy ? buyStatusSteps : repairStatusSteps;
       const hasRef = Boolean(b.referredBy);
       const eligibleFirst = hasRef && isFirstRepairForPhone(b);
       const curBill = b.totalBill || (typeof b.charge === "number" ? b.charge : "");
@@ -301,17 +309,20 @@
       }
 
       return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="bg-white border ${isBuy ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex justify-between items-start">
             <div>
-              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">${b.bookingCode}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold ${isBuy ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-50 text-blue-700'} px-2 py-0.5 rounded-md">${isBuy ? '🛒' : '🔧'} ${b.bookingCode}</span>
+                <span class="text-[10px] font-extrabold uppercase ${isBuy ? 'text-emerald-700' : 'text-blue-600'}">${isBuy ? 'Second-Hand Buy' : 'Repair'}</span>
+              </div>
               <h3 class="text-base font-extrabold mt-1">${b.appliance}</h3>
               <p class="text-xs font-semibold text-slate-700">${b.name} • +91 ${b.phone}</p>
               <p class="text-[11px] text-slate-500 mt-0.5">📍 ${b.address}, ${b.area}</p>
               <p class="text-[11px] text-slate-500">🕒 ${b.slot}</p>
-              <p class="text-xs text-blue-700 font-medium mt-1.5">Issues: ${(b.issues || []).join(", ")} ${b.notes ? '('+b.notes+')' : ''}</p>
+              <p class="text-xs ${isBuy ? 'text-emerald-700' : 'text-blue-700'} font-medium mt-1.5">${isBuy ? 'Requirement' : 'Issues'}: ${(b.issues || []).join(", ")} ${b.notes ? '('+b.notes+')' : ''}</p>
             </div>
-            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">₹${b.totalBill || b.charge}</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">₹${b.totalBill || b.charge}</span>
           </div>
 
           ${refBlock}
@@ -323,19 +334,19 @@
 
           <div class="pt-2 border-t border-slate-100 space-y-2">
             <select id="st-${b.docId}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
-              ${statusSteps.map((s, idx) => `<option value="${idx}" ${b.statusIndex == idx ? 'selected' : ''}>${s}</option>`).join("")}
+              ${steps.map((s, idx) => `<option value="${idx}" ${b.statusIndex == idx ? 'selected' : ''}>${s}</option>`).join("")}
             </select>
             <div class="grid grid-cols-2 gap-2">
-              <input id="tn-${b.docId}" type="text" value="${b.techName || ''}" placeholder="Technician Name" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              <input id="tp-${b.docId}" type="tel" value="${b.techPhone || ''}" placeholder="Tech Phone" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              <input id="tn-${b.docId}" type="text" value="${b.techName || ''}" placeholder="${isBuy ? 'Delivery Person Name' : 'Technician Name'}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              <input id="tp-${b.docId}" type="tel" value="${b.techPhone || ''}" placeholder="${isBuy ? 'Delivery Phone' : 'Tech Phone'}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
             </div>
-            <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-2.5 space-y-2">
-              <div class="text-[10px] font-extrabold uppercase text-blue-900">Digital Receipt Details (Customer ko dikhega):</div>
-              <input id="bill-${b.docId}" type="number" oninput="calcCut('${b.docId}')" value="${b.totalBill || ''}" placeholder="Final Bill Paid ₹ (e.g. 1200)" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-              <input id="wk-${b.docId}" type="text" value="${b.workSummary || ''}" placeholder="Kya Change Hua? (e.g. Drain motor + service)" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+            <div class="${isBuy ? 'bg-emerald-50/70 border-emerald-200' : 'bg-blue-50/60 border-blue-100'} border rounded-xl p-2.5 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase ${isBuy ? 'text-emerald-900' : 'text-blue-900'}">${isBuy ? 'Sale & Warranty Receipt (Customer ko dikhega):' : 'Digital Receipt Details (Customer ko dikhega):'}</div>
+              <input id="bill-${b.docId}" type="number" oninput="calcCut('${b.docId}')" value="${b.totalBill || ''}" placeholder="${isBuy ? 'Final Sale Price ₹ (e.g. 4800)' : 'Final Bill Paid ₹ (e.g. 1200)'}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+              <input id="wk-${b.docId}" type="text" value="${b.workSummary || ''}" placeholder="${isBuy ? 'Model & Warranty (e.g. LG 7kg + 1 Month Warranty)' : 'Kya Change Hua? (e.g. Drain motor + service)'}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
             </div>
             <div class="flex gap-2">
-              <button onclick="saveAdmin('${b.docId}')" class="flex-1 bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">Update Live & Receipt</button>
+              <button onclick="saveAdmin('${b.docId}')" class="flex-1 bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">${isBuy ? 'Update Sale & Receipt' : 'Update Live & Receipt'}</button>
               <button onclick="deleteBooking('${b.docId}')" class="bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3.5 py-2.5 rounded-xl">Delete</button>
             </div>
           </div>
