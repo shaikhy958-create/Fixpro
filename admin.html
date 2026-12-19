@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F172A" />
-  <title>FixPro Admin — Complete Owner Panel</title>
+  <title>FixPro Admin — Area Boys & Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F1F5F9; }</style>
@@ -15,33 +15,58 @@
 
   <!-- PIN LOCK -->
   <div id="lock-screen" class="min-h-screen flex items-center justify-center p-6">
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full space-y-4 text-center shadow-sm">
-      <img src="./icon-192.png" class="w-14 h-14 rounded-2xl mx-auto shadow-sm border border-slate-200" alt="FixPro" />
-      <div>
-        <h1 class="text-lg font-extrabold">FixPro Owner Panel</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Bookings, Analytics, Receipts & Referrals</p>
-      </div>
-      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (Default: 1234)" class="w-full text-center tracking-widest text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl py-3 focus:outline-none focus:border-blue-600">
+    <div class="bg-white border rounded-2xl p-6 w-full space-y-4 text-center shadow-sm">
+      <img src="./icon-192.png" class="w-14 h-14 rounded-2xl mx-auto border" alt="FixPro" />
+      <div><h1 class="text-lg font-extrabold">FixPro Owner Panel</h1><p class="text-xs text-slate-500">Area Boys, Call Orders, Receipts & Analytics</p></div>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (Default: 1234)" class="w-full text-center tracking-widest text-lg font-bold bg-slate-50 border rounded-xl py-3">
       <button onclick="checkPin()" class="w-full bg-slate-900 text-white font-bold text-sm py-3.5 rounded-xl">Unlock Panel</button>
+    </div>
+  </div>
+
+  <!-- CALL BOOKING MODAL (FOR PAMPHLET PHONE CALLS) -->
+  <div id="call-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-base font-extrabold">📞 Add Phone-Call Booking</h3>
+        <button onclick="closeCallModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <select id="cb-app" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5 font-bold">
+          <option value="Washing Machine|249">Washing Machine (₹249)</option>
+          <option value="Air Conditioner|299">Air Conditioner (₹299)</option>
+          <option value="Refrigerator|249">Refrigerator (₹249)</option>
+          <option value="Dishwasher|299">Dishwasher (₹299)</option>
+          <option value="Microwave|199">Microwave (₹199)</option>
+          <option value="Clothes Dryer|249">Clothes Dryer (₹249)</option>
+        </select>
+        <input id="cb-name" type="text" placeholder="Customer Name *" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5">
+        <input id="cb-phone" type="tel" maxlength="10" placeholder="Customer 10-digit Mobile *" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5">
+        <input id="cb-area" type="text" oninput="previewCallBoy()" placeholder="Exact Sub-Area / Colony (e.g. Global City, Virar West) *" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5 font-semibold">
+        <div id="cb-boy-match" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg hidden"></div>
+        <input id="cb-addr" type="text" placeholder="Building / Flat No. *" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5">
+        <input id="cb-prob" type="text" placeholder="Problem / Notes (e.g. Cooling issue)" class="w-full bg-slate-50 border rounded-xl px-3 py-2.5">
+        <select id="cb-boy" class="w-full bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 font-bold text-amber-950">
+          <option value="">-- Select Boy Manually (Optional) --</option>
+        </select>
+      </div>
+      <button onclick="saveCallBooking()" class="w-full bg-blue-600 text-white font-bold text-sm py-3 rounded-xl">Save Call Order</button>
     </div>
   </div>
 
   <!-- MAIN PANEL -->
   <div id="admin-panel" class="hidden pb-12">
-    <header class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-20 bg-slate-900 text-white px-3.5 py-3 flex items-center justify-between gap-2">
       <div>
         <h1 class="font-extrabold text-base leading-tight">FixPro Owner</h1>
-        <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Connected
-        </p>
+        <p class="text-[11px] text-emerald-400 font-semibold">● Live Panel</p>
       </div>
       <div class="flex items-center gap-1.5">
-        <button onclick="togglePartnerBox()" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl">+ Partner</button>
+        <button onclick="openCallModal()" class="bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl">+ Call Order</button>
         <button id="alert-btn" onclick="enableAlerts()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🔔 Alerts</button>
       </div>
     </header>
 
-    <!-- LIVE ANALYTICS DASHBOARD -->
+    <!-- STATS BAR -->
     <div class="bg-slate-800 text-white px-3 py-2.5 grid grid-cols-5 gap-1 text-center border-t border-slate-700">
       <div><div id="st-visits" class="text-sm font-extrabold text-sky-400">0</div><div class="text-[9px] text-slate-300">Visits</div></div>
       <div><div id="st-installs" class="text-sm font-extrabold text-emerald-400">0</div><div class="text-[9px] text-slate-300">Installs</div></div>
@@ -55,40 +80,43 @@
       <button onclick="document.getElementById('new-alert-bar').classList.add('hidden')" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">OK</button>
     </div>
 
-    <!-- PARTNER LINK & QR MAKER -->
-    <div id="partner-box" class="hidden m-4 bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold">Partner Link & QR (20% Cut)</h2>
-        <button onclick="togglePartnerBox()" class="text-xs font-bold text-slate-400">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="pt-name" type="text" placeholder="Name / Shop" oninput="buildPartnerLink()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-        <input id="pt-phone" type="tel" maxlength="10" placeholder="Partner Mobile *" oninput="buildPartnerLink()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
-      </div>
-      <div id="pt-result" class="hidden space-y-2">
-        <div id="pt-link" class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 text-[11px] font-mono break-all"></div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="copyPartnerLink()" class="bg-slate-900 text-white text-[11px] font-bold py-2.5 rounded-xl">Copy</button>
-          <button onclick="sendPartnerWa()" class="bg-[#25D366] text-white text-[11px] font-bold py-2.5 rounded-xl">WhatsApp</button>
-          <button onclick="openPartnerQr()" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold py-2.5 rounded-xl">QR Poster</button>
-        </div>
-      </div>
-    </div>
-
     <div class="p-4 space-y-4">
-      <!-- Filter Tabs -->
-      <div class="space-y-1.5">
-        <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="setFilter('all')" id="flt-all" class="py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white">All</button>
-          <button onclick="setFilter('repair')" id="flt-repair" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-blue-700">🔧 Repair</button>
-          <button onclick="setFilter('buy')" id="flt-buy" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-emerald-700">🛒 Buy</button>
-          <button onclick="setFilter('active')" id="flt-active" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Active</button>
+      <!-- 5 TABS -->
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="setFilter('all')" id="flt-all" class="py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white">All</button>
+        <button onclick="setFilter('active')" id="flt-active" class="py-2 rounded-xl text-[11px] font-bold bg-white border text-slate-600">Active</button>
+        <button onclick="setFilter('done')" id="flt-done" class="py-2 rounded-xl text-[11px] font-bold bg-white border text-slate-600">Done</button>
+        <button onclick="setFilter('boys')" id="flt-boys" class="py-2 rounded-xl text-[11px] font-bold bg-white border text-amber-700">📍 Boys</button>
+        <button onclick="setFilter('rev')" id="flt-rev" class="py-2 rounded-xl text-[11px] font-bold bg-white border text-blue-700">★ Rev</button>
+      </div>
+
+      <!-- BOYS & SUB-AREAS MANAGER (Visible when 📍 Boys tab active) -->
+      <div id="boys-section" class="hidden space-y-4">
+        <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h2 class="text-sm font-extrabold" id="boy-form-title">➕ Add Pamphlet Boy & Areas</h2>
+            <button onclick="resetBoyForm()" class="text-[11px] text-slate-400 font-bold">Clear</button>
+          </div>
+          <input id="boy-edit-id" type="hidden" value="">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="boy-name" type="text" placeholder="Boy Name (e.g. Raju) *" class="bg-slate-50 border rounded-xl px-3 py-2 text-xs">
+            <input id="boy-phone" type="tel" maxlength="10" placeholder="Boy Mobile / UPI *" class="bg-slate-50 border rounded-xl px-3 py-2 text-xs font-semibold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Uske Areas / Colonies (Comma lagakar likhein):</label>
+            <textarea id="boy-areas" rows="2" placeholder="e.g. Virar West, Global City, Agashi, Bolinj, Gokul Township" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs"></textarea>
+          </div>
+          <button onclick="savePromoter()" class="w-full bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">Save Boy & Areas</button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="setFilter('done')" id="flt-done" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-600">Done</button>
-          <button onclick="setFilter('ref')" id="flt-ref" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-amber-700">🎁 Ref</button>
-          <button onclick="setFilter('rev')" id="flt-rev" class="py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-blue-700">★ Rev</button>
+
+        <!-- Quick Area Lookup (While on Call) -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-blue-950">🔍 Quick Check (Call par puchne ke liye):</div>
+          <input id="area-search" type="text" oninput="searchAreaOwner()" placeholder="Area / Colony likhein (e.g. Manvelpada)" class="w-full bg-white border border-blue-200 rounded-xl px-3 py-2 text-xs">
+          <div id="area-search-res" class="text-xs font-bold text-blue-900"></div>
         </div>
+
+        <div id="boys-list" class="space-y-3"></div>
       </div>
 
       <div id="admin-list" class="space-y-4">
@@ -101,11 +129,9 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot, doc, addDoc, updateDoc, deleteDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const ADMIN_PIN = "1234"; // Yahan apna secret PIN badal sakte hain
-  const BASE_URL = "https://shaikhy958-create.github.io/Fixpro/";
-
   const db = getFirestore(initializeApp({
     apiKey: "AIzaSyBK37MLCpWmBk-iuIakqf1kb2EiqsKffEc",
     authDomain: "fixpro-99cbe.firebaseapp.com",
@@ -115,20 +141,18 @@
     appId: "1:1031988314537:web:7a4e265042b565cf78c4b8"
   }));
 
-  const repairStatusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
-  const buyStatusSteps = ["Inquiry Received", "Photos & Price Shared", "Order Confirmed", "Out for Delivery", "Delivered (Warranty)"];
-  let allBookings = [], allReviews = [], currentFilter = "all", initialLoad = true, audioCtx = null;
+  const statusSteps = ["Booking Confirmed", "Technician Assigned", "On the Way", "Work in Progress", "Completed"];
+  let allBookings = [], allReviews = [], allPromoters = [], currentFilter = "all", initialLoad = true, audioCtx = null;
 
   function playBeep() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       [0, 0.25].forEach((d) => {
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.value = 880;
-        g.gain.setValueAtTime(0.25, audioCtx.currentTime + d);
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; g.gain.setValueAtTime(0.25, audioCtx.currentTime + d);
         g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d + 0.18);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + d); osc.stop(audioCtx.currentTime + d + 0.18);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d + 0.18);
       });
     } catch (e) {}
   }
@@ -136,9 +160,7 @@
   window.enableAlerts = async () => {
     playBeep();
     if ("Notification" in window && Notification.permission !== "granted") await Notification.requestPermission();
-    const btn = document.getElementById("alert-btn");
-    btn.innerText = "🔔 ON";
-    btn.className = "bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl";
+    const b = document.getElementById("alert-btn"); b.innerText = "🔔 ON"; b.className = "bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl";
   };
 
   function notifyNewBooking(b) {
@@ -146,35 +168,13 @@
     document.getElementById("new-alert-text").innerText = `New: ${b.appliance} in ${b.area} (${b.name})`;
     document.getElementById("new-alert-bar").classList.remove("hidden");
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification("New FixPro Order!", { body: `${b.appliance} • ${b.area} • +91 ${b.phone}`, icon: "./icon-192.png" }); } catch (e) {}
+      try { new Notification("New FixPro Booking!", { body: `${b.appliance} • ${b.area} • +91 ${b.phone}`, icon: "./icon-192.png" }); } catch (e) {}
     }
   }
 
-  window.togglePartnerBox = () => document.getElementById("partner-box").classList.toggle("hidden");
-  window.buildPartnerLink = () => {
-    const code = document.getElementById("pt-phone").value.trim().replace(/[^a-zA-Z0-9]/g, "");
-    const res = document.getElementById("pt-result");
-    if (code.length < 4) { res.classList.add("hidden"); return; }
-    document.getElementById("pt-link").innerText = `${BASE_URL}?ref=${code}`;
-    res.classList.remove("hidden");
-  };
-  window.copyPartnerLink = async () => { await navigator.clipboard.writeText(document.getElementById("pt-link").innerText); alert("Partner link copied!"); };
-  window.sendPartnerWa = () => {
-    const name = document.getElementById("pt-name").value.trim() || "Partner";
-    const phone = document.getElementById("pt-phone").value.trim().replace(/\D/g, "");
-    const link = document.getElementById("pt-link").innerText;
-    const msg = encodeURIComponent(`Hi ${name}, FixPro Partner Offer! Apne link se customers ko FixPro App share karein. Har naye customer ki 1st Repair par bill ka 20% commission sidha UPI par milega:\n\n${link}`);
-    window.open(phone.length === 10 ? `https://wa.me/91${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
-  };
-  window.openPartnerQr = () => {
-    const code = document.getElementById("pt-phone").value.trim().replace(/[^a-zA-Z0-9]/g, "");
-    window.open(`${BASE_URL}qr.html?ref=${code}`, "_blank");
-  };
-
   window.checkPin = () => {
-    if (document.getElementById("pin-input").value.trim() === ADMIN_PIN) {
-      sessionStorage.setItem("fp_adm", "1"); unlock();
-    } else alert("Wrong PIN!");
+    if (document.getElementById("pin-input").value.trim() === ADMIN_PIN) { sessionStorage.setItem("fp_adm", "1"); unlock(); }
+    else alert("Wrong PIN!");
   };
   document.getElementById("pin-input").addEventListener("keyup", (e) => { if (e.key === "Enter") window.checkPin(); });
 
@@ -188,49 +188,141 @@
   function startListeners() {
     onSnapshot(doc(db, "analytics", "stats"), (snap) => {
       if (snap.exists()) {
-        const d = snap.data();
-        document.getElementById("st-visits").innerText = d.visits || 0;
-        document.getElementById("st-installs").innerText = d.installs || 0;
+        document.getElementById("st-visits").innerText = snap.data().visits || 0;
+        document.getElementById("st-installs").innerText = snap.data().installs || 0;
       }
     });
-    onSnapshot(collection(db, "customers"), (snap) => {
-      document.getElementById("st-users").innerText = snap.size;
-    });
-    onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (snap) => {
-      allReviews = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      if (allReviews.length > 0) {
-        const avg = (allReviews.reduce((s, r) => s + (r.rating || 5), 0) / allReviews.length).toFixed(1);
-        document.getElementById("st-rating").innerText = `★ ${avg}`;
-      }
+    onSnapshot(collection(db, "customers"), (s) => { document.getElementById("st-users").innerText = s.size; });
+    onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (s) => {
+      allReviews = s.docs.map(d => ({ docId: d.id, ...d.data() }));
+      if (allReviews.length > 0) document.getElementById("st-rating").innerText = `★ ${(allReviews.reduce((a, r) => a + (r.rating || 5), 0) / allReviews.length).toFixed(1)}`;
       if (currentFilter === "rev") renderList();
     });
-    onSnapshot(query(collection(db, "bookings"), orderBy("createdAt", "desc")), (snap) => {
-      if (!initialLoad) snap.docChanges().forEach((c) => { if (c.type === "added") notifyNewBooking(c.doc.data()); });
+    onSnapshot(query(collection(db, "promoters"), orderBy("createdAt", "desc")), (s) => {
+      allPromoters = s.docs.map(d => ({ docId: d.id, ...d.data() }));
+      fillCallBoyDropdown();
+      renderBoysList();
+      if (!["boys", "rev"].includes(currentFilter)) renderList();
+    });
+    onSnapshot(query(collection(db, "bookings"), orderBy("createdAt", "desc")), (s) => {
+      if (!initialLoad) s.docChanges().forEach((c) => { if (c.type === "added") notifyNewBooking(c.doc.data()); });
       initialLoad = false;
-      allBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      allBookings = s.docs.map(d => ({ docId: d.id, ...d.data() }));
       document.getElementById("st-orders").innerText = allBookings.length;
-      if (currentFilter !== "rev") renderList();
+      renderBoysList();
+      if (!["boys", "rev"].includes(currentFilter)) renderList();
     });
   }
+
+  // --- AREA TO BOY MATCHING ---
+  function matchBoyByText(text) {
+    const t = (text || "").toLowerCase();
+    let best = null, bestLen = 0;
+    allPromoters.forEach(p => {
+      (p.areas || []).forEach(a => {
+        const kw = a.trim().toLowerCase();
+        if (kw.length >= 3 && t.includes(kw) && kw.length > bestLen) { best = p; bestLen = kw.length; }
+      });
+    });
+    return best;
+  }
+
+  function findBookingBoy(b) {
+    if (b.assignedBoyId === "NONE") return null;
+    if (b.assignedBoyId) return allPromoters.find(p => p.docId === b.assignedBoyId) || null;
+    if (b.referredBy) { const r = allPromoters.find(p => p.phone === b.referredBy); if (r) return r; }
+    return matchBoyByText((b.area || "") + " " + (b.address || ""));
+  }
+
+  // --- PROMOTER / BOY CRUD ---
+  window.savePromoter = async () => {
+    const name = document.getElementById("boy-name").value.trim(), phone = document.getElementById("boy-phone").value.trim(), areasText = document.getElementById("boy-areas").value.trim(), editId = document.getElementById("boy-edit-id").value;
+    if (!name || phone.length < 10 || !areasText) return alert("Boy ka Naam, 10-digit Mobile, aur uske Areas likhein.");
+    const areas = areasText.split(",").map(x => x.trim()).filter(Boolean);
+    if (editId) await updateDoc(doc(db, "promoters", editId), { name, phone, areasText, areas });
+    else await addDoc(collection(db, "promoters"), { name, phone, areasText, areas, createdAt: Date.now() });
+    resetBoyForm();
+  };
+
+  window.editBoy = (id) => {
+    const p = allPromoters.find(x => x.docId === id); if (!p) return;
+    document.getElementById("boy-edit-id").value = p.docId;
+    document.getElementById("boy-name").value = p.name;
+    document.getElementById("boy-phone").value = p.phone;
+    document.getElementById("boy-areas").value = p.areasText || (p.areas || []).join(", ");
+    document.getElementById("boy-form-title").innerText = `✏️ Edit: ${p.name}`;
+    window.scrollTo(0, 0);
+  };
+
+  window.resetBoyForm = () => {
+    document.getElementById("boy-edit-id").value = ""; document.getElementById("boy-name").value = ""; document.getElementById("boy-phone").value = ""; document.getElementById("boy-areas").value = "";
+    document.getElementById("boy-form-title").innerText = "➕ Add Pamphlet Boy & Areas";
+  };
+
+  window.deleteBoy = async (id) => { if (confirm("Remove this boy?")) await deleteDoc(doc(db, "promoters", id)); };
+
+  window.searchAreaOwner = () => {
+    const q = document.getElementById("area-search").value.trim();
+    const res = document.getElementById("area-search-res");
+    if (q.length < 2) { res.innerText = ""; return; }
+    const m = matchBoyByText(q);
+    res.innerText = m ? `✅ Yeh Area "${m.name}" (${m.phone}) ka hai!` : "❌ Kisi boy ko assign nahi hai.";
+  };
+
+  function renderBoysList() {
+    const el = document.getElementById("boys-list");
+    if (allPromoters.length === 0) { el.innerHTML = `<div class="bg-white border rounded-2xl p-6 text-center text-xs text-slate-500">Abhi koi boy add nahi kiya hai.</div>`; return; }
+    el.innerHTML = allPromoters.map(p => {
+      const hisBookings = allBookings.filter(b => { const mb = findBookingBoy(b); return mb && mb.docId === p.docId; });
+      const paid = hisBookings.filter(b => b.commissionPaid).reduce((s, b) => s + (b.commissionAmount || 0), 0);
+      const due = hisBookings.filter(b => !b.commissionPaid && b.totalBill).reduce((s, b) => s + Math.round(Number(b.totalBill) * 0.2), 0);
+      return `
+        <div class="bg-white border rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <div><h3 class="text-sm font-extrabold">${p.name} <span class="text-xs font-normal text-slate-500">(${p.phone})</span></h3><p class="text-[11px] text-blue-700 font-medium mt-0.5">📍 ${(p.areas || []).join(", ")}</p></div>
+            <div class="flex gap-1"><button onclick="editBoy('${p.docId}')" class="text-[11px] bg-slate-100 px-2 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteBoy('${p.docId}')" class="text-[11px] bg-red-50 text-red-600 px-2 py-1 rounded-lg font-bold">Del</button></div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2 grid grid-cols-3 text-center text-xs">
+            <div><b class="text-slate-900">${hisBookings.length}</b><div class="text-[10px] text-slate-500">Leads</div></div>
+            <div><b class="text-amber-600">₹${due}</b><div class="text-[10px] text-slate-500">20% Due</div></div>
+            <div><b class="text-emerald-600">₹${paid}</b><div class="text-[10px] text-slate-500">Paid</div></div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  // --- CALL ORDER MODAL ---
+  function fillCallBoyDropdown() {
+    document.getElementById("cb-boy").innerHTML = `<option value="">-- Auto Match by Area (Default) --</option>` + allPromoters.map(p => `<option value="${p.docId}">${p.name} (${p.phone})</option>`).join("");
+  }
+  window.openCallModal = () => { fillCallBoyDropdown(); document.getElementById("cb-boy-match").classList.add("hidden"); document.getElementById("call-modal").classList.remove("hidden"); };
+  window.closeCallModal = () => document.getElementById("call-modal").classList.add("hidden");
+  window.previewCallBoy = () => {
+    const m = matchBoyByText(document.getElementById("cb-area").value), box = document.getElementById("cb-boy-match");
+    if (m) { box.innerText = `📍 Area Match: ${m.name} (${m.phone})`; box.classList.remove("hidden"); } else box.classList.add("hidden");
+  };
+  window.saveCallBooking = async () => {
+    const [appliance, priceStr] = document.getElementById("cb-app").value.split("|");
+    const name = document.getElementById("cb-name").value.trim(), phone = document.getElementById("cb-phone").value.trim(), area = document.getElementById("cb-area").value.trim(), address = document.getElementById("cb-addr").value.trim() || "By Phone Call", prob = document.getElementById("cb-prob").value.trim();
+    if (!name || phone.length < 10 || !area) return alert("Customer Name, 10-digit Mobile, aur Area likhein.");
+    const manualBoy = document.getElementById("cb-boy").value, autoBoy = matchBoyByText(area);
+    const finalBoyId = manualBoy || (autoBoy ? autoBoy.docId : "");
+    const bookingCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
+    await addDoc(collection(db, "bookings"), { bookingCode, appliance, charge: parseInt(priceStr), issues: prob ? [prob] : ["Phone Call Booking"], notes: "Added via Call", area, address, name, phone, slot: "Phone Call", assignedBoyId: finalBoyId, statusIndex: 0, techName: "", techPhone: "", createdAt: Date.now() });
+    ["cb-name","cb-phone","cb-area","cb-addr","cb-prob"].forEach(id => document.getElementById(id).value = "");
+    closeCallModal(); setFilter("all");
+  };
 
   window.setFilter = (f) => {
     currentFilter = f;
-    const colors = { all: "text-slate-600", repair: "text-blue-700", buy: "text-emerald-700", active: "text-slate-600", done: "text-slate-600", ref: "text-amber-700", rev: "text-blue-700" };
-    Object.keys(colors).forEach(k => {
-      document.getElementById(`flt-${k}`).className = k === f
-        ? "py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white"
-        : `py-2 rounded-xl text-[11px] font-bold bg-white border border-slate-200 ${colors[k]}`;
+    ["all", "active", "done", "boys", "rev"].forEach(k => {
+      const col = k === "boys" ? "text-amber-700" : k === "rev" ? "text-blue-700" : "text-slate-600";
+      document.getElementById(`flt-${k}`).className = k === f ? "py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white" : `py-2 rounded-xl text-[11px] font-bold bg-white border ${col}`;
     });
-    renderList();
+    document.getElementById("boys-section").classList.toggle("hidden", f !== "boys");
+    document.getElementById("admin-list").classList.toggle("hidden", f === "boys");
+    if (f !== "boys") renderList();
   };
-
-  function isFirstRepairForPhone(booking) {
-    if ((booking.bookingCode || "").startsWith("BUY-")) return false;
-    const repairs = allBookings.filter(x => x.phone === booking.phone && !(x.bookingCode || "").startsWith("BUY-"));
-    if (repairs.length === 0) return false;
-    const earliest = repairs.reduce((min, cur) => cur.createdAt < min.createdAt ? cur : min, repairs[0]);
-    return earliest.docId === booking.docId;
-  }
 
   window.calcCut = (docId) => {
     const bill = parseFloat(document.getElementById(`bill-${docId}`).value) || 0;
@@ -246,108 +338,72 @@
 
   function renderList() {
     const list = document.getElementById("admin-list");
-
     if (currentFilter === "rev") {
-      if (allReviews.length === 0) {
-        list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No customer reviews yet.</div>`;
-        return;
-      }
-      list.innerHTML = allReviews.map(r => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex justify-between items-start gap-3">
-          <div>
-            <div class="text-xs font-extrabold">${r.name} <span class="text-amber-500 ml-1">${"★".repeat(r.rating || 5)}</span></div>
-            <p class="text-xs text-slate-600 mt-1">${r.comment}</p>
-            <div class="text-[10px] text-slate-400 mt-1">${r.phone ? "+91 " + r.phone + " • " : ""}${r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-IN") : ""}</div>
-          </div>
-          <button onclick="deleteReview('${r.docId}')" class="text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-lg">Delete</button>
-        </div>`).join("");
+      list.innerHTML = allReviews.length === 0 ? `<div class="bg-white border rounded-2xl p-8 text-center text-xs text-slate-500">No reviews yet.</div>`
+        : allReviews.map(r => `<div class="bg-white border rounded-2xl p-4 shadow-sm flex justify-between items-start gap-3"><div><div class="text-xs font-extrabold">${r.name} <span class="text-amber-500 ml-1">${"★".repeat(r.rating || 5)}</span></div><p class="text-xs text-slate-600 mt-1">${r.comment}</p></div><button onclick="deleteReview('${r.docId}')" class="text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-lg">Del</button></div>`).join("");
       return;
     }
 
-    const filtered = allBookings.filter(b => {
-      const isBuy = (b.bookingCode || "").startsWith("BUY-");
-      if (currentFilter === "repair") return !isBuy;
-      if (currentFilter === "buy") return isBuy;
-      if (currentFilter === "active") return b.statusIndex < 4;
-      if (currentFilter === "done") return b.statusIndex === 4;
-      if (currentFilter === "ref") return Boolean(b.referredBy);
-      return true;
-    });
-    if (filtered.length === 0) {
-      list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No bookings in this list.</div>`;
-      return;
-    }
+    const filtered = allBookings.filter(b => currentFilter === "active" ? b.statusIndex < 4 : currentFilter === "done" ? b.statusIndex === 4 : true);
+    if (filtered.length === 0) { list.innerHTML = `<div class="bg-white border rounded-2xl p-8 text-center text-xs text-slate-500">No bookings in this list.</div>`; return; }
 
     list.innerHTML = filtered.map(b => {
-      const isBuy = (b.bookingCode || "").startsWith("BUY-");
-      const steps = isBuy ? buyStatusSteps : repairStatusSteps;
-      const hasRef = Boolean(b.referredBy);
-      const eligibleFirst = hasRef && isFirstRepairForPhone(b);
+      const boy = findBookingBoy(b);
       const curBill = b.totalBill || (typeof b.charge === "number" ? b.charge : "");
       const curCut = curBill ? Math.round(Number(curBill) * 0.2) : 0;
-      let refBlock = "";
-
-      if (hasRef && eligibleFirst) {
-        if (b.commissionPaid) {
-          refBlock = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 font-bold">✅ 20% Commission Paid (₹${b.commissionAmount || 0}) → Ref: ${b.referredBy}</div>`;
-        } else {
-          const refIsPhone = /^[6-9]\d{9}$/.test(b.referredBy);
-          refBlock = `
-            <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-amber-950">🎁 1st Repair Ref: ${b.referredBy}</span>
-                <span class="text-xs font-extrabold text-amber-950">20% Cut: <span id="cut-${b.docId}">₹${curCut}</span></span>
-              </div>
-              <div class="flex gap-2">
-                ${refIsPhone ? `<a href="https://wa.me/91${b.referredBy}?text=${encodeURIComponent('FixPro Update: Aapke referral (' + b.bookingCode + ') ka kaam complete! 20% commission bhej rahe hain.')}" target="_blank" class="flex-1 bg-[#25D366] text-white text-center text-[11px] font-bold py-2 rounded-lg">Message Partner</a>` : ''}
-                <button onclick="markCommPaid('${b.docId}')" class="flex-1 bg-slate-900 text-white text-[11px] font-bold py-2 rounded-lg">Mark 20% Paid ✅</button>
-              </div>
-            </div>`;
-        }
-      } else if (hasRef) {
-        refBlock = `<div class="bg-slate-100 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-slate-600">Ref: ${b.referredBy} • Repeat / Used Inquiry (No 20% Cut)</div>`;
-      }
+      const waStatusMsg = encodeURIComponent(`FixPro Update (${b.bookingCode}): Aapki ${b.appliance} booking ka status ab "${statusSteps[b.statusIndex]}" hai.${b.techName ? ' Technician: ' + b.techName + ' (' + (b.techPhone||'') + ')' : ''}${b.totalBill ? ' Final Bill: Rs.' + b.totalBill : ''}`);
 
       return `
-        <div class="bg-white border ${isBuy ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="bg-white border rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex justify-between items-start">
             <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold ${isBuy ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-50 text-blue-700'} px-2 py-0.5 rounded-md">${isBuy ? '🛒' : '🔧'} ${b.bookingCode}</span>
-                <span class="text-[10px] font-extrabold uppercase ${isBuy ? 'text-emerald-700' : 'text-blue-600'}">${isBuy ? 'Second-Hand Buy' : 'Repair'}</span>
-              </div>
+              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">${b.bookingCode}</span>
               <h3 class="text-base font-extrabold mt-1">${b.appliance}</h3>
               <p class="text-xs font-semibold text-slate-700">${b.name} • +91 ${b.phone}</p>
               <p class="text-[11px] text-slate-500 mt-0.5">📍 ${b.address}, ${b.area}</p>
               <p class="text-[11px] text-slate-500">🕒 ${b.slot}</p>
-              <p class="text-xs ${isBuy ? 'text-emerald-700' : 'text-blue-700'} font-medium mt-1.5">${isBuy ? 'Requirement' : 'Issues'}: ${(b.issues || []).join(", ")} ${b.notes ? '('+b.notes+')' : ''}</p>
+              <p class="text-xs text-blue-700 font-medium mt-1">Issues: ${(b.issues || []).join(", ")} ${b.notes ? '('+b.notes+')' : ''}</p>
             </div>
-            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">₹${b.totalBill || b.charge}</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">₹${b.totalBill || b.charge}</span>
           </div>
 
-          ${refBlock}
-
-          <div class="flex gap-2">
-            <a href="tel:+91${b.phone}" class="flex-1 bg-emerald-600 text-white text-center text-xs font-bold py-2 rounded-xl">Call</a>
-            <a href="https://wa.me/91${b.phone}" target="_blank" class="flex-1 bg-green-50 text-green-700 border border-green-200 text-center text-xs font-bold py-2 rounded-xl">WhatsApp</a>
+          <!-- BOY AREA MATCH & 20% COMMISSION -->
+          <div class="${b.commissionPaid ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-amber-950">${boy ? `📍 Boy: ${boy.name} (${boy.phone})` : '📍 Assign Area Boy:'}</span>
+              <span class="text-[11px] font-extrabold ${b.commissionPaid ? 'text-emerald-700' : 'text-amber-900'}">${b.commissionPaid ? `✅ Paid ₹${b.commissionAmount}` : `20% = <span id="cut-${b.docId}">₹${curCut}</span>`}</span>
+            </div>
+            <select id="boy-${b.docId}" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <option value="NONE">-- Direct / No Boy Commission --</option>
+              ${allPromoters.map(p => `<option value="${p.docId}" ${boy && boy.docId === p.docId ? 'selected' : ''}>${p.name} (${(p.areas||[]).slice(0,2).join(", ")})</option>`).join("")}
+            </select>
+            ${boy && !b.commissionPaid ? `
+              <div class="flex gap-1.5">
+                <a href="https://wa.me/91${boy.phone}?text=${encodeURIComponent('FixPro: Aapke area (' + b.area + ') ka kaam ' + b.bookingCode + ' complete! 20% = Rs.' + curCut + ' bhej rahe hain.')}" target="_blank" class="flex-1 bg-[#25D366] text-white text-center text-[11px] font-bold py-1.5 rounded-lg">Msg Boy</a>
+                <button onclick="markCommPaid('${b.docId}')" class="flex-1 bg-slate-900 text-white text-[11px] font-bold py-1.5 rounded-lg">Mark 20% Paid ✅</button>
+              </div>` : ''}
           </div>
 
-          <div class="pt-2 border-t border-slate-100 space-y-2">
-            <select id="st-${b.docId}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
-              ${steps.map((s, idx) => `<option value="${idx}" ${b.statusIndex == idx ? 'selected' : ''}>${s}</option>`).join("")}
+          <div class="flex gap-1.5">
+            <a href="tel:+91${b.phone}" class="flex-1 bg-emerald-600 text-white text-center text-[11px] font-bold py-2 rounded-xl">Call</a>
+            <a href="https://wa.me/91${b.phone}?text=${waStatusMsg}" target="_blank" class="flex-1 bg-[#25D366] text-white text-center text-[11px] font-bold py-2 rounded-xl">📲 WA Status</a>
+          </div>
+
+          <div class="pt-2 border-t space-y-2">
+            <select id="st-${b.docId}" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold">
+              ${statusSteps.map((s, idx) => `<option value="${idx}" ${b.statusIndex == idx ? 'selected' : ''}>${s}</option>`).join("")}
             </select>
             <div class="grid grid-cols-2 gap-2">
-              <input id="tn-${b.docId}" type="text" value="${b.techName || ''}" placeholder="${isBuy ? 'Delivery Person Name' : 'Technician Name'}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              <input id="tp-${b.docId}" type="tel" value="${b.techPhone || ''}" placeholder="${isBuy ? 'Delivery Phone' : 'Tech Phone'}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              <input id="tn-${b.docId}" type="text" value="${b.techName || ''}" placeholder="Technician Name" class="bg-slate-50 border rounded-xl px-3 py-2 text-xs">
+              <input id="tp-${b.docId}" type="tel" value="${b.techPhone || ''}" placeholder="Tech Phone" class="bg-slate-50 border rounded-xl px-3 py-2 text-xs">
             </div>
-            <div class="${isBuy ? 'bg-emerald-50/70 border-emerald-200' : 'bg-blue-50/60 border-blue-100'} border rounded-xl p-2.5 space-y-2">
-              <div class="text-[10px] font-extrabold uppercase ${isBuy ? 'text-emerald-900' : 'text-blue-900'}">${isBuy ? 'Sale & Warranty Receipt (Customer ko dikhega):' : 'Digital Receipt Details (Customer ko dikhega):'}</div>
-              <input id="bill-${b.docId}" type="number" oninput="calcCut('${b.docId}')" value="${b.totalBill || ''}" placeholder="${isBuy ? 'Final Sale Price ₹ (e.g. 4800)' : 'Final Bill Paid ₹ (e.g. 1200)'}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-              <input id="wk-${b.docId}" type="text" value="${b.workSummary || ''}" placeholder="${isBuy ? 'Model & Warranty (e.g. LG 7kg + 1 Month Warranty)' : 'Kya Change Hua? (e.g. Drain motor + service)'}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+            <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-2.5 space-y-1.5">
+              <input id="bill-${b.docId}" type="number" oninput="calcCut('${b.docId}')" value="${b.totalBill || ''}" placeholder="Final Bill Paid ₹ (e.g. 1200)" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-bold">
+              <input id="wk-${b.docId}" type="text" value="${b.workSummary || ''}" placeholder="Kya Change Hua? (e.g. Drain motor + service)" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs">
             </div>
             <div class="flex gap-2">
-              <button onclick="saveAdmin('${b.docId}')" class="flex-1 bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">${isBuy ? 'Update Sale & Receipt' : 'Update Live & Receipt'}</button>
-              <button onclick="deleteBooking('${b.docId}')" class="bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3.5 py-2.5 rounded-xl">Delete</button>
+              <button onclick="saveAdmin('${b.docId}')" class="flex-1 bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">Update Live & Notify</button>
+              <button onclick="deleteBooking('${b.docId}')" class="bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3 py-2.5 rounded-xl">Del</button>
             </div>
           </div>
         </div>`;
@@ -355,24 +411,19 @@
   }
 
   window.saveAdmin = async (docId) => {
-    const billVal = document.getElementById(`bill-${docId}`).value.trim();
-    const upd = {
-      statusIndex: parseInt(document.getElementById(`st-${docId}`).value),
-      techName: document.getElementById(`tn-${docId}`).value.trim(),
-      techPhone: document.getElementById(`tp-${docId}`).value.trim(),
-      workSummary: document.getElementById(`wk-${docId}`).value.trim()
-    };
+    const stIdx = parseInt(document.getElementById(`st-${docId}`).value);
+    const tn = document.getElementById(`tn-${docId}`).value.trim(), tp = document.getElementById(`tp-${docId}`).value.trim();
+    const wk = document.getElementById(`wk-${docId}`).value.trim(), billVal = document.getElementById(`bill-${docId}`).value.trim();
+    const boyVal = document.getElementById(`boy-${docId}`).value;
+    const msg = `${statusSteps[stIdx]}${tn ? ' • Tech: ' + tn : ''}${billVal ? ' • Bill: ₹' + billVal : ''}${wk ? ' (' + wk + ')' : ''}`;
+    const upd = { statusIndex: stIdx, techName: tn, techPhone: tp, workSummary: wk, assignedBoyId: boyVal, updates: arrayUnion({ msg, time: Date.now() }) };
     if (billVal !== "") upd.totalBill = parseFloat(billVal) || 0;
     await updateDoc(doc(db, "bookings", docId), upd);
-    alert("Updated live & Digital Receipt saved!");
+    alert("Updated! Customer ke Bell icon & Receipt me live aa gaya.");
   };
 
-  window.deleteBooking = async (docId) => {
-    if (confirm("Delete this booking?")) await deleteDoc(doc(db, "bookings", docId));
-  };
-  window.deleteReview = async (docId) => {
-    if (confirm("Delete this review?")) await deleteDoc(doc(db, "reviews", docId));
-  };
+  window.deleteBooking = async (docId) => { if (confirm("Delete this booking?")) await deleteDoc(doc(db, "bookings", docId)); };
+  window.deleteReview = async (docId) => { if (confirm("Delete this review?")) await deleteDoc(doc(db, "reviews", docId)); };
 </script>
 </body>
 </html>
