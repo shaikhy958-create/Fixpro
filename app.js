@@ -34,9 +34,10 @@ window.handleInstallClick = async () => {
 };
 window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-// PHONE REGISTRATION
+// PHONE REGISTRATION & AUTO-RESTORE AFTER REINSTALL
+function cleanPhone(p) { return (p || "").replace(/\D/g, "").slice(-10); }
 function isValidPhone(p) { return /^[6-9]\d{9}$/.test(p) && !/^(\d)\1{9}$/.test(p); }
-let savedPhone = localStorage.getItem("fixpro_user_phone") || "", savedName = localStorage.getItem("fixpro_user_name") || "";
+let savedPhone = cleanPhone(localStorage.getItem("fixpro_user_phone") || ""), savedName = localStorage.getItem("fixpro_user_name") || "";
 
 function applyUserUI() {
   if (savedPhone) { document.getElementById("user-phone-pill").innerText = `+91 ${savedPhone}`; document.getElementById("inp-phone").value = savedPhone; document.getElementById("buy-phone").value = savedPhone; document.getElementById("prof-phone").innerText = `+91 ${savedPhone}`; }
@@ -45,15 +46,30 @@ function applyUserUI() {
   if (savedName) { document.getElementById("inp-name").value = savedName; document.getElementById("buy-name").value = savedName; document.getElementById("rev-name").value = savedName; }
 }
 window.openRegModal = () => { document.getElementById("reg-phone").value = savedPhone; document.getElementById("reg-name").value = savedName; document.getElementById("reg-ref").value = savedRef; document.getElementById("reg-err").classList.add("hidden"); document.getElementById("reg-modal").classList.remove("hidden"); };
+
 window.registerPhone = async () => {
-  const phone = document.getElementById("reg-phone").value.trim(), name = document.getElementById("reg-name").value.trim(), refInp = document.getElementById("reg-ref").value.trim().replace(/[^a-zA-Z0-9]/g, ""), errEl = document.getElementById("reg-err");
-  if (!name) { errEl.innerText = "Kripya apna naam likhein."; errEl.classList.remove("hidden"); return; }
+  const phone = cleanPhone(document.getElementById("reg-phone").value), refInp = document.getElementById("reg-ref").value.trim().replace(/[^a-zA-Z0-9]/g, ""), errEl = document.getElementById("reg-err");
+  let name = document.getElementById("reg-name").value.trim();
   if (!isValidPhone(phone)) { errEl.innerText = "Sahi 10-digit Indian mobile number daalein."; errEl.classList.remove("hidden"); return; }
+
+  let isReturning = false;
+  if (!name) {
+    try {
+      const bSnap = await getDocs(query(collection(db, "bookings"), where("phone", "==", phone), limit(1)));
+      if (!bSnap.empty) { name = bSnap.docs[0].data().name || ""; isReturning = true; }
+      else {
+        const cSnap = await getDocs(query(collection(db, "customers"), where("phone", "==", phone), limit(1)));
+        if (!cSnap.empty) { name = cSnap.docs[0].data().name || ""; isReturning = true; }
+      }
+    } catch (e) {}
+  }
+  if (!name) { errEl.innerText = "Kripya apna naam likhein."; errEl.classList.remove("hidden"); return; }
+
   savedPhone = phone; savedName = name;
   if (refInp && refInp !== phone) { savedRef = refInp; localStorage.setItem("fixpro_ref", refInp); }
   localStorage.setItem("fixpro_user_phone", phone); localStorage.setItem("fixpro_user_name", name);
   applyUserUI(); document.getElementById("reg-modal").classList.add("hidden"); subscribeMyBookings();
-  try { await addDoc(collection(db, "customers"), { phone, name, referredBy: savedRef || "", createdAt: Date.now() }); } catch (e) {}
+  if (!isReturning) { try { await addDoc(collection(db, "customers"), { phone, name, referredBy: savedRef || "", createdAt: Date.now() }); } catch (e) {} }
 };
 if (!savedPhone) document.getElementById("reg-modal").classList.remove("hidden"); else applyUserUI();
 
@@ -90,7 +106,7 @@ onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(
   document.getElementById("modal-reviews-list").innerHTML = revs.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">Be the first to rate FixPro!</p>` : revs.map(r => `<div class="bg-slate-50 border rounded-xl p-2.5"><div class="flex justify-between text-xs font-bold"><span>${r.name}</span><span class="text-amber-500">${"★".repeat(r.rating || 5)}</span></div><p class="text-[11px] text-slate-600 mt-1">${r.comment}</p></div>`).join("");
 });
 
-// NOTIFICATIONS (BELL ICON) & BOOKINGS LISTENER
+// NOTIFICATIONS & LIVE BOOKINGS
 let activeAppliance = null, selectedIssues = [], selectedAreaChip = "", selectedDate = "Today", selectedSlot = "12 PM - 3 PM";
 let activeBuyApp = null, selectedBuyRate = null, selectedBuyAreaChip = "";
 let myCodes = JSON.parse(localStorage.getItem("fixpro_my_codes") || "[]"), liveBookings = [], allNotifs = [], unsubTrack = null;
@@ -102,25 +118,18 @@ function buildNotifs() {
     if (!(b.updates || []).length) allNotifs.push({ code: b.bookingCode, app: b.appliance, msg: "Booking Confirmed", time: b.createdAt || 0 });
   });
   allNotifs.sort((a, b) => b.time - a.time);
-  const seenTs = parseInt(localStorage.getItem("fixpro_seen_ts") || "0");
-  const unread = allNotifs.filter(n => n.time > seenTs);
-  const badge = document.getElementById("notif-badge");
+  const seenTs = parseInt(localStorage.getItem("fixpro_seen_ts") || "0"), unread = allNotifs.filter(n => n.time > seenTs), badge = document.getElementById("notif-badge");
   if (unread.length > 0) {
     badge.innerText = unread.length; badge.classList.remove("hidden");
     document.getElementById("live-toast-text").innerText = `🔔 ${unread[0].code}: ${unread[0].msg}`;
     document.getElementById("live-toast").classList.remove("hidden");
-  } else {
-    badge.classList.add("hidden"); document.getElementById("live-toast").classList.add("hidden");
-  }
+  } else { badge.classList.add("hidden"); document.getElementById("live-toast").classList.add("hidden"); }
 }
 
 window.openNotifModal = () => {
-  const maxTime = allNotifs.length > 0 ? allNotifs[0].time : Date.now();
-  localStorage.setItem("fixpro_seen_ts", String(maxTime));
-  document.getElementById("notif-badge").classList.add("hidden");
-  document.getElementById("live-toast").classList.add("hidden");
-  document.getElementById("notif-list").innerHTML = allNotifs.length === 0
-    ? `<p class="text-xs text-slate-400 text-center py-6">Abhi koi notification nahi hai.</p>`
+  localStorage.setItem("fixpro_seen_ts", String(allNotifs.length > 0 ? allNotifs[0].time : Date.now()));
+  document.getElementById("notif-badge").classList.add("hidden"); document.getElementById("live-toast").classList.add("hidden");
+  document.getElementById("notif-list").innerHTML = !allNotifs.length ? `<p class="text-xs text-slate-400 text-center py-6">Abhi koi notification nahi hai.</p>`
     : allNotifs.slice(0, 20).map(n => `<div class="bg-slate-50 border rounded-xl p-3"><div class="flex justify-between text-[11px] font-bold text-blue-700"><span>${n.code} • ${n.app}</span><span class="text-slate-400 font-normal">${n.time ? new Date(n.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span></div><p class="text-xs font-semibold text-slate-800 mt-1">${n.msg}</p></div>`).join("");
   document.getElementById("notif-modal").classList.remove("hidden");
 };
@@ -131,6 +140,7 @@ function subscribeMyBookings() {
   if (!q) { liveBookings = []; buildNotifs(); updateBanner(); renderTrack(); renderProfile(); return; }
   unsubTrack = onSnapshot(q, (snap) => {
     liveBookings = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+    if (liveBookings.length > 0 && !savedName && liveBookings[0].name) { savedName = liveBookings[0].name; localStorage.setItem("fixpro_user_name", savedName); applyUserUI(); }
     buildNotifs(); updateBanner(); renderTrack(); renderProfile();
   });
 }
@@ -145,39 +155,14 @@ window.handleRepImgErr = (el, alt, id) => { if (!el.dataset.s) { el.dataset.s = 
 window.handleBuyImgErr = (el, alt) => { if (!el.dataset.s) { el.dataset.s = "1"; el.src = alt; } else { el.style.display = "none"; } };
 
 function renderHome() {
-  document.getElementById("appliance-grid").innerHTML = appliances.map(app => `
-    <div onclick="openAppliance('${app.id}')" class="bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer shadow-sm flex flex-col justify-between">
-      <div class="relative h-28 bg-slate-100 flex items-center justify-center">
-        <img src="${app.img}" alt="${app.name}" onerror="handleRepImgErr(this, '${app.alt}', '${app.id}')" class="w-full h-full object-cover" loading="lazy" />
-        <div id="rep-fb-${app.id}" class="hidden w-12 h-12 rounded-xl ${app.bg} flex items-center justify-center">${app.svg}</div>
-      </div>
-      <div class="p-3">
-        <h3 class="text-sm font-bold leading-tight">${app.name}</h3>
-        <p class="text-[11px] text-slate-500 mt-0.5">${app.sub}</p>
-        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between"><span class="text-xs font-extrabold">₹${app.price} <span class="font-medium text-slate-400 text-[10px]">visit</span></span><span class="text-[11px] font-bold text-blue-600">Book →</span></div>
-      </div>
-    </div>`).join("");
-
-  document.getElementById("buy-grid").innerHTML = usedAppliances.map(item => `
-    <div onclick="openBuy('${item.id}')" class="bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer shadow-sm flex flex-col justify-between">
-      <div class="relative h-36 bg-white border-b border-slate-100 flex items-center justify-center p-2">
-        <img src="${item.img}" alt="${item.name}" onerror="handleBuyImgErr(this, '${item.altImg}')" class="max-h-full max-w-full object-contain" loading="lazy" />
-        <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow">${item.warranty}</span>
-      </div>
-      <div class="p-3"><h3 class="text-sm font-bold leading-tight">${item.name}</h3><div class="mt-1.5 flex items-center justify-between"><span class="text-xs font-extrabold text-emerald-700">From ${item.startPrice}</span><span class="text-[11px] font-bold">Rates →</span></div></div>
-    </div>`).join("");
+  document.getElementById("appliance-grid").innerHTML = appliances.map(app => `<div onclick="openAppliance('${app.id}')" class="bg-white border rounded-2xl overflow-hidden cursor-pointer shadow-sm flex flex-col justify-between"><div class="relative h-28 bg-slate-100 flex items-center justify-center"><img src="${app.img}" alt="${app.name}" onerror="handleRepImgErr(this, '${app.alt}', '${app.id}')" class="w-full h-full object-cover" loading="lazy" /><div id="rep-fb-${app.id}" class="hidden w-12 h-12 rounded-xl ${app.bg} flex items-center justify-center">${app.svg}</div></div><div class="p-3"><h3 class="text-sm font-bold leading-tight">${app.name}</h3><p class="text-[11px] text-slate-500 mt-0.5">${app.sub}</p><div class="mt-2 pt-2 border-t flex items-center justify-between"><span class="text-xs font-extrabold">₹${app.price} <span class="font-medium text-slate-400 text-[10px]">visit</span></span><span class="text-[11px] font-bold text-blue-600">Book →</span></div></div></div>`).join("");
+  document.getElementById("buy-grid").innerHTML = usedAppliances.map(item => `<div onclick="openBuy('${item.id}')" class="bg-white border rounded-2xl overflow-hidden cursor-pointer shadow-sm flex flex-col justify-between"><div class="relative h-36 bg-white border-b flex items-center justify-center p-2"><img src="${item.img}" alt="${item.name}" onerror="handleBuyImgErr(this, '${item.altImg}')" class="max-h-full max-w-full object-contain" loading="lazy" /><span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow">${item.warranty}</span></div><div class="p-3"><h3 class="text-sm font-bold leading-tight">${item.name}</h3><div class="mt-1.5 flex items-center justify-between"><span class="text-xs font-extrabold text-emerald-700">From ${item.startPrice}</span><span class="text-[11px] font-bold">Rates →</span></div></div></div>`).join("");
 }
 
-// REPAIR BOOKING FLOW
-window.openAppliance = (id) => {
-  activeAppliance = appliances.find(a => a.id === id); selectedIssues = [];
-  document.getElementById("issue-notes").value = ""; document.getElementById("step1-title").innerText = activeAppliance.name;
-  document.getElementById("step1-price").innerText = `₹${activeAppliance.price} Visit`; document.getElementById("footer-price-1").innerText = `₹${activeAppliance.price}`; document.getElementById("footer-price-2").innerText = `₹${activeAppliance.price}`;
-  renderIssues(); showOnlyScreen("screen-issues", false);
-};
+window.openAppliance = (id) => { activeAppliance = appliances.find(a => a.id === id); selectedIssues = []; document.getElementById("issue-notes").value = ""; document.getElementById("step1-title").innerText = activeAppliance.name; document.getElementById("step1-price").innerText = `₹${activeAppliance.price} Visit`; document.getElementById("footer-price-1").innerText = `₹${activeAppliance.price}`; document.getElementById("footer-price-2").innerText = `₹${activeAppliance.price}`; renderIssues(); showOnlyScreen("screen-issues", false); };
 function renderIssues() { document.getElementById("issues-container").innerHTML = activeAppliance.problems.map(p => { const s = selectedIssues.includes(p); return `<div onclick="toggleIssue('${p.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl border ${s ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between cursor-pointer"><span class="text-sm font-semibold">${p}</span><div class="w-5 h-5 rounded-full border flex items-center justify-center ${s ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}">${s ? '✓' : ''}</div></div>`; }).join(""); }
 window.toggleIssue = (p) => { selectedIssues = selectedIssues.includes(p) ? selectedIssues.filter(i => i !== p) : [...selectedIssues, p]; renderIssues(); };
-window.goToStep2 = () => { if (selectedIssues.length === 0 && !document.getElementById("issue-notes").value.trim()) return alert("Please select an issue."); renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip"); renderSlots(); showOnlyScreen("screen-address", false); };
+window.goToStep2 = () => { if (!selectedIssues.length && !document.getElementById("issue-notes").value.trim()) return alert("Please select an issue."); renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip"); renderSlots(); showOnlyScreen("screen-address", false); };
 function renderAreaChips(elId, activeChip, fnName) { document.getElementById(elId).innerHTML = serviceAreas.map(a => `<button type="button" onclick="${fnName}('${a}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${activeChip === a ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${a}</button>`).join(""); }
 window.selectAreaChip = (a) => { selectedAreaChip = a; const i = document.getElementById("inp-area"); i.value = a === "Other Area" ? "" : a + " "; i.focus(); renderAreaChips("area-chips", selectedAreaChip, "selectAreaChip"); };
 window.setDate = (d) => { selectedDate = d; renderSlots(); };
@@ -190,7 +175,7 @@ function renderSlots() {
 async function sendEmailAlert(payload) { try { await fetch(FORMSPREE_URL, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {} }
 
 window.confirmBooking = async () => {
-  const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = document.getElementById("inp-phone").value.trim(), notes = document.getElementById("issue-notes").value.trim();
+  const area = document.getElementById("inp-area").value.trim(), address = document.getElementById("inp-address").value.trim(), name = document.getElementById("inp-name").value.trim(), phone = cleanPhone(document.getElementById("inp-phone").value), notes = document.getElementById("issue-notes").value.trim();
   if (!area || !address || !name || !isValidPhone(phone)) return alert("Please fill Area, Address, Name, and valid 10-digit Mobile Number.");
   const btn = document.getElementById("confirm-btn"); btn.disabled = true; btn.innerText = "Booking...";
   try {
@@ -201,7 +186,6 @@ window.confirmBooking = async () => {
   } catch (err) { alert("Booking failed: " + err.message); } finally { btn.disabled = false; btn.innerText = "Confirm Booking"; }
 };
 
-// BUY USED FLOW
 window.openBuy = (id) => {
   document.getElementById("buy-custom-budget").value = ""; document.getElementById("buy-custom-item").value = "";
   if (id === "other") {
@@ -228,7 +212,7 @@ window.selectBuyRate = (i) => { selectedBuyRate = activeBuyApp.rates[i]; renderB
 window.selectBuyAreaChip = (a) => { selectedBuyAreaChip = a; const i = document.getElementById("buy-area"); i.value = a === "Other Area" ? "" : a + " "; i.focus(); renderAreaChips("buy-area-chips", selectedBuyAreaChip, "selectBuyAreaChip"); };
 
 window.confirmBuy = async () => {
-  const isOther = activeBuyApp.id === "other", customItem = document.getElementById("buy-custom-item").value.trim(), area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = document.getElementById("buy-phone").value.trim(), customBudget = document.getElementById("buy-custom-budget").value.trim();
+  const isOther = activeBuyApp.id === "other", customItem = document.getElementById("buy-custom-item").value.trim(), area = document.getElementById("buy-area").value.trim(), name = document.getElementById("buy-name").value.trim(), phone = cleanPhone(document.getElementById("buy-phone").value), customBudget = document.getElementById("buy-custom-budget").value.trim();
   if (isOther && (!customItem || !customBudget)) return alert("Kripya appliance aur budget batayein.");
   if (!area || !name || !isValidPhone(phone)) return alert("Please fill Area, Name, and valid 10-digit Mobile Number.");
   const btn = document.getElementById("buy-confirm-btn"); btn.disabled = true; btn.innerText = "Sending...";
@@ -260,21 +244,10 @@ window.lookupBooking = async () => {
 
 function renderTrack() {
   const list = document.getElementById("track-list");
-  if (liveBookings.length === 0) { list.innerHTML = `<div class="bg-white border rounded-2xl p-8 text-center"><div class="text-sm font-bold">No requests yet</div><button onclick="switchNav('home')" class="mt-3 bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Go to Home</button></div>`; return; }
+  if (!liveBookings.length) { list.innerHTML = `<div class="bg-white border rounded-2xl p-8 text-center"><div class="text-sm font-bold">No requests yet</div><button onclick="switchNav('home')" class="mt-3 bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Go to Home</button></div>`; return; }
   list.innerHTML = liveBookings.map(b => {
     const isBuy = (b.bookingCode || "").startsWith("BUY-"), waMsg = encodeURIComponent(`Hi FixPro, ID: ${b.bookingCode} (${b.appliance}) in ${b.area}.`);
-    return `
-      <div class="bg-white border rounded-2xl p-4 shadow-sm space-y-3">
-        <div class="flex justify-between border-b pb-3">
-          <div><span class="text-[11px] font-bold ${isBuy ? 'text-emerald-700 bg-emerald-50' : 'text-blue-600 bg-blue-50'} px-2 py-0.5 rounded-md">${b.bookingCode}</span><h3 class="text-base font-extrabold mt-1">${b.appliance}</h3><p class="text-xs text-slate-500">${b.slot} • ${b.area}</p></div>
-          <div class="text-right"><div class="text-xs font-bold">₹${b.totalBill || b.charge}</div><div class="text-[10px] text-slate-400">${b.totalBill ? 'Final Paid' : isBuy ? 'Budget' : 'Visit Fee'}</div></div>
-        </div>
-        ${b.techName ? `<div class="bg-slate-50 border rounded-xl p-2.5 flex justify-between items-center"><div class="text-xs font-bold">${b.techName} <span class="font-normal text-slate-500">(Expert)</span></div>${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">Call</a>` : ''}</div>` : ''}
-        <div class="space-y-2.5 pl-1">${statusSteps.map((st, idx) => { const d = idx < b.statusIndex, c = idx === b.statusIndex; return `<div class="flex gap-2.5 items-start"><div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[9px] ${d ? 'bg-emerald-500 text-white' : c ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">${d ? '✓' : ''}</div><div><div class="text-xs font-bold ${c ? 'text-blue-600' : d ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>${c ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}</div></div>`; }).join("")}</div>
-        ${b.statusIndex === 4 && !b.rating ? `<button onclick="openReviewModal('${b.docId}', '${b.appliance}')" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold py-2 rounded-xl">★ Rate This Service</button>` : ''}
-        ${b.rating ? `<div class="text-xs font-bold text-amber-600 text-center">Rated: ${"★".repeat(b.rating)}</div>` : ''}
-        <a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex justify-center">💬 Coordinate on WhatsApp</a>
-      </div>`;
+    return `<div class="bg-white border rounded-2xl p-4 shadow-sm space-y-3"><div class="flex justify-between border-b pb-3"><div><span class="text-[11px] font-bold ${isBuy ? 'text-emerald-700 bg-emerald-50' : 'text-blue-600 bg-blue-50'} px-2 py-0.5 rounded-md">${b.bookingCode}</span><h3 class="text-base font-extrabold mt-1">${b.appliance}</h3><p class="text-xs text-slate-500">${b.slot} • ${b.area}</p></div><div class="text-right"><div class="text-xs font-bold">₹${b.totalBill || b.charge}</div><div class="text-[10px] text-slate-400">${b.totalBill ? 'Final Paid' : isBuy ? 'Budget' : 'Visit Fee'}</div></div></div>${b.techName ? `<div class="bg-slate-50 border rounded-xl p-2.5 flex justify-between items-center"><div class="text-xs font-bold">${b.techName} <span class="font-normal text-slate-500">(Expert)</span></div>${b.techPhone ? `<a href="tel:${b.techPhone}" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">Call</a>` : ''}</div>` : ''}<div class="space-y-2.5 pl-1">${statusSteps.map((st, idx) => { const d = idx < b.statusIndex, c = idx === b.statusIndex; return `<div class="flex gap-2.5 items-start"><div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[9px] ${d ? 'bg-emerald-500 text-white' : c ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-200'}">${d ? '✓' : ''}</div><div><div class="text-xs font-bold ${c ? 'text-blue-600' : d ? 'text-slate-900' : 'text-slate-400'}">${st.label}</div>${c ? `<div class="text-[11px] text-slate-500">${st.desc}</div>` : ''}</div></div>`; }).join("")}</div>${b.statusIndex === 4 && !b.rating ? `<button onclick="openReviewModal('${b.docId}', '${b.appliance}')" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold py-2 rounded-xl">★ Rate This Service</button>` : ''}${b.rating ? `<div class="text-xs font-bold text-amber-600 text-center">Rated: ${"★".repeat(b.rating)}</div>` : ''}<a href="https://wa.me/${OWNER_WA}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold py-2.5 rounded-xl flex justify-center">💬 Coordinate on WhatsApp</a></div>`;
   }).join("");
 }
 
@@ -284,18 +257,48 @@ function renderProfile() {
   document.getElementById("prof-done").innerText = completed.length;
   document.getElementById("prof-spent").innerText = `₹${completed.reduce((s, b) => s + (Number(b.totalBill) || (typeof b.charge === "number" ? b.charge : 0)), 0)}`;
   const rList = document.getElementById("receipts-list");
-  if (liveBookings.length === 0) { rList.innerHTML = `<div class="bg-white border rounded-2xl p-6 text-center text-xs text-slate-500">Aapki abhi tak koi service receipt nahi hai.</div>`; return; }
+  if (!liveBookings.length) { rList.innerHTML = `<div class="bg-white border rounded-2xl p-6 text-center text-xs text-slate-500">Aapki abhi tak koi service receipt nahi hai.</div>`; return; }
+
   rList.innerHTML = liveBookings.map(b => {
-    const dt = b.createdAt ? new Date(b.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
-    const paidAmt = b.totalBill || b.charge, isDone = b.statusIndex === 4, workDone = b.workSummary || (b.issues || []).join(", ") || "Service Check-up";
-    return `<div class="bg-white border rounded-2xl p-4 shadow-sm space-y-2.5"><div class="flex justify-between border-b border-dashed pb-2"><div><span class="text-[10px] font-extrabold uppercase text-slate-400">Digital Receipt</span><div class="text-sm font-extrabold">${b.appliance}</div></div><div class="text-right"><span class="text-[11px] font-bold bg-slate-100 px-2 py-0.5 rounded">${b.bookingCode}</span><div class="text-[10px] text-slate-400 mt-0.5">${dt}</div></div></div><div class="text-xs space-y-1"><div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-bold ${isDone ? 'text-emerald-600' : 'text-blue-600'}">${statusSteps[b.statusIndex].label}</span></div><div class="flex justify-between"><span class="text-slate-500">${isDone ? 'Total Paid:' : 'Est. Fee:'}</span><span class="font-extrabold">₹${paidAmt}</span></div><div class="pt-1"><span class="text-slate-500 block text-[11px]">Work / Parts Changed:</span><span class="font-semibold">${workDone}</span></div>${b.techName ? `<div class="text-[11px] text-slate-500">Technician: <b>${b.techName}</b></div>` : ''}</div><div class="pt-2 border-t flex gap-2"><button onclick="shareReceipt('${b.bookingCode}', '${b.appliance.replace(/'/g,"")}', '${paidAmt}', '${workDone.replace(/'/g,"")}', '${dt}')" class="flex-1 bg-slate-100 text-xs font-bold py-2 rounded-xl">Share Receipt</button>${isDone && !b.rating ? `<button onclick="openReviewModal('${b.docId}', '${b.appliance.replace(/'/g,"")}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-2 rounded-xl">★ Rate</button>` : ''}</div></div>`;
+    const dt = b.billDate || (b.createdAt ? new Date(b.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+    const paidAmt = b.totalBill || b.charge, isPaid = Boolean(b.totalBill) || b.statusIndex === 4;
+    const partName = b.partName || b.workSummary || (b.issues || []).join(", ") || "Inspection & Check-up";
+    const warranty = b.partWarranty || "30 Days Service Warranty";
+    return `
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex justify-between items-center">
+          <div><div class="text-[9px] uppercase tracking-wider text-sky-300 font-bold">FixPro Official Digital Bill</div><div class="text-sm font-extrabold">${b.appliance}</div></div>
+          <span class="text-[11px] font-bold bg-white/15 px-2 py-0.5 rounded">${b.bookingCode}</span>
+        </div>
+        <div class="p-4 text-xs space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Customer Name:</span><span class="font-bold text-slate-900">${b.name}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Area:</span><span class="font-semibold text-slate-800">${b.area}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Date:</span><span class="font-semibold text-slate-800">${dt}</span></div>
+          <div class="border-t border-dashed my-2 pt-2">
+            <div class="text-[11px] text-slate-500">Part Name / Work Done:</div>
+            <div class="font-bold text-slate-900 mt-0.5">${partName}</div>
+          </div>
+          <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] font-bold text-emerald-800">🛡️ Warranty:</span>
+            <span class="text-[11px] font-extrabold text-emerald-900">${warranty}</span>
+          </div>
+          <div class="flex justify-between items-center pt-1.5 border-t">
+            <span class="font-bold text-slate-600">${isPaid ? 'Paid Amount:' : 'Est. Visit Fee:'}</span>
+            <span class="text-base font-extrabold text-slate-900">₹${paidAmt} ${isPaid ? '<span class="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}</span>
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button onclick="shareReceipt('${b.bookingCode}','${(b.name||'').replace(/'/g,"")}','${(b.area||'').replace(/'/g,"")}','${dt}','${b.appliance.replace(/'/g,"")}','${partName.replace(/'/g,"")}','${warranty.replace(/'/g,"")}','${paidAmt}')" class="flex-1 bg-slate-100 text-xs font-bold py-2 rounded-xl">Share Bill</button>
+            ${b.statusIndex === 4 && !b.rating ? `<button onclick="openReviewModal('${b.docId}','${b.appliance.replace(/'/g,"")}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-2 rounded-xl">★ Rate</button>` : ''}
+          </div>
+        </div>
+      </div>`;
   }).join("");
 }
 
-window.shareReceipt = async (code, app, amt, work, dt) => {
-  const txt = `FixPro Digital Receipt\nID: ${code}\nDate: ${dt}\nAppliance: ${app}\nPaid: Rs.${amt}\nWork/Parts: ${work}\n30-Day Service Warranty`;
-  if (navigator.share) { try { await navigator.share({ title: "FixPro Receipt " + code, text: txt }); return; } catch (e) {} }
-  await navigator.clipboard.writeText(txt); alert("Receipt copied!");
+window.shareReceipt = async (code, name, area, dt, app, part, war, amt) => {
+  const txt = `FixPro Official Digital Bill\nID: ${code}\nName: ${name}\nArea: ${area}\nDate: ${dt}\nAppliance: ${app}\nPart / Work: ${part}\nWarranty: ${war}\nPaid Amount: Rs.${amt} (PAID)`;
+  if (navigator.share) { try { await navigator.share({ title: "FixPro Bill " + code, text: txt }); return; } catch (e) {} }
+  await navigator.clipboard.writeText(txt); alert("Bill copied!");
 };
 
 function showOnlyScreen(screenId, showBars = true) {
